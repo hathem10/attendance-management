@@ -38,15 +38,17 @@
 .cell-choice button.p{background:var(--primary);color:#fff;border-color:var(--primary)}
 .cell-modal-help{font-size:11px;color:var(--muted);line-height:1.8;margin:-5px 0 12px}
 @media(max-width:480px){.cell-choice{grid-template-columns:1fr 1fr}.cell-choice .choice-name{grid-column:1/-1}}
-</style></head><body>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
 <div class="app-shell"><aside class="sidebar"><div class="brand"><div class="brand-logo">م</div><div class="brand-name"><b>إدارة المعمل</b><small>نظام شؤون العاملين والدوام</small></div></div><div class="side-caption">القائمة الرئيسية</div><nav id="nav"></nav><div class="side-spacer"></div><div class="sidebar-note"><b>نظام إدارة الدوام</b>واجهة تشغيلية لإدارة جداول الموظفين والوجبات والإجازات والتقارير.</div></aside><div id="navBackdrop"></div>
 <div class="workspace"><header class="topbar"><div class="topbar-right"><button class="top-icon-btn" id="menuToggle" aria-label="القائمة">☰</button><div><span class="topbar-title">نظام إدارة الموظفين</span><small class="topbar-subtitle">لوحة متابعة شؤون العاملين</small></div></div><div class="topbar-left"><span class="save-status" id="sv">جاهز</span><input id="globalSearch" class="search-input top-search" placeholder="بحث سريع عن موظف..." aria-label="بحث سريع"><button class="top-icon-btn" id="themeToggle" title="تغيير المظهر">☾</button><button id="lb" class="top-admin">دخول المدير</button></div></header>
 <div class="content-toolbar"><div class="page-title-wrap"><span class="eyebrow">إدارة المعمل</span><h1 id="ttl">لوحة التحكم</h1><p id="pageDesc">نظرة سريعة على حالة الدوام والموظفين خلال الشهر المحدد.</p></div><div class="month-bar" id="monthBar"><button id="pv" aria-label="الشهر السابق">›</button><span id="mn">كانون الأول 2026</span><button id="nx" aria-label="الشهر التالي">‹</button></div></div>
 <main id="root"></main></div></div><div id="toast"></div>
-<script id="data" type="application/json">{"y":2026,"m":12,"req":21,"sf":1,"fr":1,"lp":10,"lb":"m","meals":[{"n":"الوجبه الصباحيه الثابته","p":"صصللسس","off":0,"fx":1,"rest":5,"r":26},{"n":"وجبة التشغيل الاولى","p":"صصللسس","off":1},{"n":"وجبة التشغيل الثانية","p":"صصللسس","off":2},{"n":"وجبة التشغيل الثالثه","p":"صصللسس","off":3},{"n":"وجبة التشغيل الرابعة","p":"صصللسس","off":4},{"n":"وجبة التشغيل الخامسة","p":"صصللسس","off":5}],"emps":[{"name":"م. عبدالله عبدالمجيد حمود","m":0,"sal":0,"s":{"2026-12":"صصصسصصصصصصسصصصصصصسصصصصصصسصصصصصص"}},{"name":"ذاكر دويح خليفه","m":0,"sal":0,"s":{"2026-12":"صصصسصصصصصصسصصصصصصسصصصصصصسصصصصصص"}},{"name":"غسان هيثم شعبان","m":0,"sal":0,"s":{"2026-12":"صصصسصصصصصصسصصصصصصسصصصصصصسصصصصصص"}},{"name":"عمر طارق حسين","m":0,"sal":0,"s":{"2026-12":"صصصسصصصصصصسصصصصصصسصصصصصصسصصصصصص"}},{"name":"محمد عبد الرحمن خلف","m":0,"sal":0,"s":{"2026-12":"صصصسصصصصصصسصصصصصصسصصصصصصسصصصصصص"}},{"name":"انس احمد عليوي","m":0,"sal":0,"s":{"2026-12":"صصصسصصصصصصسصصصصصصسصصصصصصسصصصصصص"}},{"name":"عمر حامد نصيف","m":0,"sal":0,"s":{"2026-12":"صصصسصصصصصصسصصصصصصسصصصصصصسصصصصصص"}},{"name":"هيثم عياش كريم","m":1,"sal":0,"s":{"2026-12":"للسسصلللسصللسسصلللسصللسسصللسسصل"}},{"name":"عبد الصمد خالد دحام","m":1,"sal":0,"s":{"2026-12":"للسسصلللسصللسسصلللسصللسسصللسسصل"}},{"name":"صفاء شعبان ذياب","m":1,"sal":0,"s":{"2026-12":"لسصسصلسصسصلسصصصلسسصصلسصصصلسصسصل"}},{"name":"حيدر حسان حمودي","m":1,"sal":0,"s":{"2026-12":"لسصسصلسصصصلسسصصلسسصصلسصسصلسصصصل"}},{"name":"سرمد احمد علي","m":1,"sal":0,"s":{"2026-12":"لسصسصلسصسصلسصصصلسسصصلسصصصلسصسصل"}},{"name":"عبدالله سعد عارف","m":1,"sal":0,"s":{"2026-12":"لسسصصلسسصصلسصصصلسسصصلسصصصلسسصصل"}},{"name":"عمر فائق محمد","m":2,"sal":0,"s":{"2026-12":"صلسصسصلسصصصلسصسصلسسصصلسصصصلسصسص"}},{"name":"احمد إسماعيل إبراهيم","m":2,"sal":0,"s":{"2026-12":"صلسصصصلسصسصلسسصصلسصسصلسصصصلسصسص"}},{"name":"محمد صبحي حسين","m":2,"sal":0,"s":{"2026-12":"صلسصصصلسصصصلسصصصلسصصصلسصصصلسصصص"}},{"name":"محمد رحيم عوده","m":2,"sal":0,"s":{"2026-12":"صلسصصصلسسصصلسصسصلسصسصلسصسصلسصصص"}},{"name":"حيدر مروان إسماعيل","m":2,"sal":0,"s":{"2026-12":"صلسصصصلسصصصلسصصصلسصصصلسصصصلسصصص"}},{"name":"شهاب محمد كلبوش","m":3,"sal":0,"s":{"2026-12":"صصلسصسصلسصسصلسصصصلسسصصلسصصصلسصس"}},{"name":"علاء دحام حماد","m":3,"sal":0,"s":{"2026-12":"صصلسصصصلسصسصلسسصصلسصصصلسسصصلسسص"}},{"name":"قداح صلاح شاحوذ","m":3,"sal":0,"s":{"2026-12":"صصلسصسصلسصصصلسصسصلسصصصلسصسصلسصس"}},{"name":"ممدوح بديوي ممدوح","m":3,"sal":0,"s":{"2026-12":"صصلسصصصلسصصصلسصصصلسصصصلسصصصلسصص"}},{"name":"عبدالله محمد عمير","m":3,"sal":0,"s":{"2026-12":"صصلسصصصلسصصصلسصصصلسصصصلسصصصلسصص"}},{"name":"احمد إبراهيم خليل","m":3,"sal":0,"s":{"2026-12":"سصلسصصصلسصسصلسصصصلسصسصلسسصصلسصص"}},{"name":"مصعب محمد حمدان","m":3,"sal":0,"s":{"2026-12":"سصللسسصلللسصللسسصلللسصللسسصلللس"}},{"name":"همام سلطان عايش","m":4,"sal":0,"s":{"2026-12":"صسصلسصصصلسسصصلسصصصلسصسصلسصصصلسس"}},{"name":"صباح زياد صباح","m":4,"sal":0,"s":{"2026-12":"سصصلسصصصلسسصصلسصسصلسصصصلسسصصلسص"}},{"name":"عبدالله عبد السلام رجا","m":4,"sal":0,"s":{"2026-12":"صسصلسصسصلسصصصلسصسصلسصصصلسصسصلسص"}},{"name":"اسعد دحام حماد","m":4,"sal":0,"s":{"2026-12":"سصصلسصسصلسسصصلسصسصلسصسصلسصصصلسص"}},{"name":"فريد خليل اسماعيل","m":4,"sal":0,"s":{"2026-12":"سصصلسصصصلسسصصلسسصصلسصسصلسصصصلسص"}},{"name":"احمد يونس عياده","m":4,"sal":0,"s":{"2026-12":"سصصلسصصصلسصسصلسصسصلسسصصلسصصصلسص"}},{"name":"عبد الملك محمد شحاذه","m":4,"sal":0,"s":{"2026-12":"صصصلسسصصلسسصصلسصصصلسصسصلسصسصلسص"}},{"name":"احمد صبحي كريم","m":5,"sal":0,"s":{"2026-12":"سصسصلسصصصلسسصصلسصصصلسسصصلسصصصلس"}},{"name":"حذيفه رائد علي","m":5,"sal":0,"s":{"2026-12":"سصصصلسصسصلسصصصلسصسصلسصصصلسصسصلس"}},{"name":"محمود محمد فرحان","m":5,"sal":0,"s":{"2026-12":"سسصصلسصصصلسصسصلسصصصلسصصصلسصسصلس"}},{"name":"احمد نافع عواد","m":5,"sal":0,"s":{"2026-12":"سصسصلسصصصلسصسصلسصسصلسصصصلسصصصلس"}},{"name":"عبدالوهاب محمود وهيب","m":5,"sal":0,"s":{"2026-12":"سسصصلسصصصلسصصصلسصصصلسصسصلسسصصلس"}},{"name":"محمد فلاح عواد","m":5,"sal":0,"s":{"2026-12":"سصصصلسصسصلسصصصلسصسصلسصسصلسصصصلس"}}],"lv":[{"c":"ج","n":"إجازة مدفوعة","k":1,"p":0,"L":1},{"c":"غ","n":"غياب","k":0,"p":0},{"c":"ز","n":"إجازة بدون راتب","k":0,"p":0}],"au":"admin","ah":"cad2606320ba79170ee360c72d8d5fb46f0bd89f7cd649c5c537e7b17a4b47be","as":"ds-bed478ea22134efc","fc":1}</script><script>
+<script id="data" type="application/json">{"y":2026,"m":12,"req":21,"sf":1,"fr":1,"lp":10,"lb":"","meals":[],"emps":[],"lv":[{"c":"ج","n":"إجازة مدفوعة","k":1,"p":0,"L":1},{"c":"غ","n":"غياب","k":0,"p":0},{"c":"م","n":"مهمة رسمية","k":1,"p":0}]}</script><script>
 const STORAGE_KEY='attendance_local_ui_v2';
 const DEFAULT_DATA=JSON.parse(document.getElementById('data').textContent);
-let S=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||DEFAULT_DATA}catch(e){return DEFAULT_DATA}})();
+const EMPTY_STATE=()=>({...DEFAULT_DATA,meals:Array.isArray(DEFAULT_DATA.meals)?DEFAULT_DATA.meals:[],emps:Array.isArray(DEFAULT_DATA.emps)?DEFAULT_DATA.emps:[],lv:Array.isArray(DEFAULT_DATA.lv)?DEFAULT_DATA.lv:[]});
+let S=EMPTY_STATE();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MN=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
@@ -71,9 +73,9 @@ async function pub(){if(!canPub)return;$('sv').textContent='جارٍ الحفظ�
  await a.publish('<!doctype html>\n'+c.outerHTML)}catch(e){$('sv').textContent='';
  if(e&&(e.code=='not_writer'||e.code=='not_granted')){canPub=false;toast('لا تملك صلاحية النشر: افتح الرابط بحساب مالك التطبيق')}else if(!e||e.code!='conflict')toast('تعذّر الحفظ')}}
 let pt;const save=()=>{clearTimeout(pt);pt=setTimeout(()=>{
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S));$('sv').textContent='تم الحفظ على هذا الجهاز'}catch(e){$('sv').textContent='تعذر الحفظ المحلي'}
- if(window.claude&&typeof window.claude.use==='function')pub();
- },450);render()};
+ if(!cloudReady||!admin){$('sv').textContent='سجّل الدخول لحفظ التغييرات';return;}
+ queueCloudSave();
+ },500);render()};
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+s}}
 function modal(h){const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="sh">'+h+'</div>';o.onclick=e=>{if(e.target==o)o.remove()};document.body.appendChild(o);return o}
 function login(){const o=modal('<h3>دخول المدير</h3><div class="f"><input id="lu" placeholder="اسم المستخدم" autocomplete="off"></div><div class="f"><input id="lp" type="password" placeholder="كلمة المرور"></div><div class="f"><button class="p" id="go">دخول</button></div>');
@@ -101,7 +103,7 @@ function vMl(){let h='<p class="mu">حدد عدد الموظفين بكل وجب
  return h+'<div class="f"><button id="am2">+ وجبة جديدة</button><button class="p" id="dist">توزيع الموظفين وتوليد الجدول</button></div>'}
 function vSt(){let h='<div class="card"><b>الدوام والاستقطاع</b><div class="f"><label>المطلوب الافتراضي (يوم) <input id="sr" type="number" value="'+S.req+'" style="width:70px"></label></div><div class="f"><label>معامل استقطاع يوم النقص (1 = يوم كامل) <input id="sf" type="number" step="0.1" value="'+S.sf+'" style="width:70px"></label></div></div><div class="card"><b>أنواع الإجازات</b><p class="mu">يحتسب: يُعدّ يوم دوام. عقوبة: عدد أيام إضافية تُستقطع عن كل يوم.</p>';
  S.lv.forEach((t,i)=>{h+='<div class="f"><input data-l="c" data-i="'+i+'" value="'+esc(t.c)+'" style="width:44px"><input data-l="n" data-i="'+i+'" value="'+esc(t.n)+'" style="width:110px"><label><input type="checkbox" data-l="k" data-i="'+i+'"'+(t.k?' checked':'')+'> يحتسب</label><label>عقوبة <input data-l="p" data-i="'+i+'" type="number" step="0.5" value="'+(t.p||0)+'" style="width:56px"></label><button class="d" data-ld="'+i+'">×</button></div>'});
- h+='<button id="al">+ نوع جديد</button></div><div class="card"><b>حساب المدير</b><div class="f"><input id="cu" value="'+esc(S.au)+'" placeholder="اسم المستخدم"><input id="cp" type="password" placeholder="كلمة مرور جديدة"><button class="p" id="cc">تغيير</button></div></div>';return h}
+ h+='<button id="al">+ نوع جديد</button></div><div class="card"><b>حساب المدير</b><p class="mu">تتم إدارة تسجيل الدخول وكلمة المرور بأمان عبر Supabase Auth، وليس من داخل بيانات التطبيق.</p><div class="f"><input id="cu" value="'+esc(activeProfile?.email||'')+'" disabled><input id="cp" type="password" placeholder="تُدار كلمة المرور من Supabase" disabled><button class="p" id="cc" disabled>إدارة الحساب من Supabase</button></div></div><div class="card"><b>نقل البيانات والنسخ الاحتياطي</b><p class="mu">استورد ملف JSON الذي صدّرته من نسخة V3 القديمة. سيتم حفظ البيانات في قاعدة البيانات بعد التحقق منها، مع إزالة بيانات دخول المدير القديمة.</p><div class="f"><input id="cloudImportFile" type="file" accept=".json,application/json"><button class="p" id="cloudImport">استيراد النسخة الاحتياطية</button><button id="cloudExport">تنزيل نسخة احتياطية من السحابة</button></div></div>';return h}
 function render(){const tabs=[['sch','الجدول'],['sum','الملخص']].concat(admin?[['em','الموظفون'],['ml','الوجبات'],['st','الإعدادات']]:[]);
  $('nav').innerHTML=tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(tab==t[0]?'on':'')+'">'+t[1]+'</button>').join('');
  $('lb').textContent=admin?'خروج':'🔒 المدير';$('mn').textContent=MN[M-1]+' '+Y;$('sv').textContent='';
@@ -568,10 +570,7 @@ function ensureMonthSchedule(y=Y,m=M,automatic=true){
 }
 
 function persistAutomaticSchedule(){
-  try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(S));
-    $('sv').textContent='تم إنشاء الجدول تلقائياً وحفظه';
-  }catch(err){ $('sv').textContent='تعذر حفظ الجدول على هذا الجهاز'; }
+  if(cloudReady&&admin){$('sv').textContent='تم إنشاء الجدول؛ جارٍ مزامنته مع السحابة…';queueCloudSave();}
 }
 
 // إضافة موظف جديد تستخدم المحرك نفسه وتبدأ من آخر شهر معروف إن وجد.
@@ -674,5 +673,189 @@ render=function(){
   originalContinuousRender();
 };
 
-render();
+
+
+// ========================= Supabase cloud layer =========================
+const SUPABASE_URL='https://pyszwjrumvtyagjzsoxw.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_T1NkU2t20oklsT2grD1QYA_iQlENi8H';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+});
+let activeProfile=null,cloudReady=false,cloudRevision=null,cloudStateExists=false;
+let cloudSaving=false,cloudSaveAgain=false,cloudSaveTimer=null;
+
+function normalizeCloudState(value){
+  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('صيغة البيانات غير صحيحة');
+  if(!Array.isArray(value.emps)||!Array.isArray(value.meals)||!Array.isArray(value.lv))
+    throw new Error('ملف النسخة الاحتياطية لا يحتوي على emps و meals و lv بالشكل المتوقع');
+  const result={...EMPTY_STATE(),...value};
+  result.emps=result.emps.map((e)=>{
+    if(!e||typeof e!=='object'||typeof e.name!=='string')throw new Error('يوجد سجل موظف بصيغة غير صحيحة');
+    const x={...e};
+    if(!Number.isInteger(+x.m)||+x.m<0)x.m=0;else x.m=+x.m;
+    if(!x.s||typeof x.s!=='object')x.s={};
+    if(!x.base||typeof x.base!=='object')x.base={};
+    if(!x.planned||typeof x.planned!=='object')x.planned={};
+    if(!x.rotation||typeof x.rotation!=='object')x.rotation={};
+    if(!x.overrides||typeof x.overrides!=='object')x.overrides={};
+    return x;
+  });
+  // Never migrate the legacy browser-side administrator credentials into the cloud payload.
+  ['au','ah','as','fc'].forEach(k=>delete result[k]);
+  return result;
+}
+
+function showLockedScreen(message='سجّل الدخول بحساب المدير للوصول إلى بيانات المعمل.'){
+  admin=false;cloudReady=false;activeProfile=null;
+  $('nav').innerHTML='';
+  $('lb').textContent='تسجيل الدخول';
+  $('sv').textContent='غير متصل';
+  $('root').innerHTML=`<section class="card" style="max-width:620px;margin:40px auto;padding:28px;text-align:center"><div style="font-size:34px;margin-bottom:10px">🔐</div><h2>تسجيل الدخول مطلوب</h2><p class="mu">${esc(message)}</p><button class="p" id="cloudLoginOpen">تسجيل الدخول</button></section>`;
+  $('cloudLoginOpen').onclick=login;
+}
+
+async function login(){
+  const o=modal('<h3>تسجيل دخول المدير</h3><p class="mu">استخدم البريد الإلكتروني وكلمة المرور اللذين أنشأتهما في Supabase Auth.</p><div class="f"><input id="cloudEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="username"></div><div class="f"><input id="cloudPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"></div><div class="f"><button class="p" id="cloudLoginBtn">دخول</button><button id="cloudCancel">إلغاء</button></div><p class="mu" id="cloudLoginError"></p>');
+  const go=o.querySelector('#cloudLoginBtn');
+  o.querySelector('#cloudCancel').onclick=()=>o.remove();
+  const submit=async()=>{
+    const email=o.querySelector('#cloudEmail').value.trim();
+    const password=o.querySelector('#cloudPassword').value;
+    if(!email||!password){o.querySelector('#cloudLoginError').textContent='أدخل البريد الإلكتروني وكلمة المرور.';return;}
+    go.disabled=true;go.textContent='جارٍ التحقق…';
+    const {error}=await sb.auth.signInWithPassword({email,password});
+    if(error){o.querySelector('#cloudLoginError').textContent='فشل تسجيل الدخول: '+error.message;go.disabled=false;go.textContent='دخول';return;}
+    o.remove();
+    const {data:{session}}=await sb.auth.getSession();
+    await activateCloudSession(session);
+  };
+  go.onclick=submit;
+  o.querySelector('#cloudPassword').addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
+}
+
+async function activateCloudSession(session){
+  if(!session?.user){showLockedScreen();return;}
+  $('sv').textContent='جارٍ تحميل صلاحيات الحساب…';
+  const {data:profile,error:profileError}=await sb.from('profiles').select('id,email,role,active').eq('id',session.user.id).maybeSingle();
+  if(profileError||!profile||profile.active!==true||profile.role!=='admin'){
+    await sb.auth.signOut();
+    showLockedScreen(profileError?'تعذّر التحقق من صلاحيات الحساب. تأكد من تشغيل ملف SQL.':'هذا الحساب ليس مديراً مفعّلاً. يجب تعيين role = admin من لوحة Supabase.');
+    return;
+  }
+  activeProfile=profile;admin=true;
+  $('sv').textContent='جارٍ تحميل بيانات المعمل…';
+  const {data:rowData,error}=await sb.from('app_state').select('payload,revision,updated_at').eq('id',1).maybeSingle();
+  if(error){admin=false;await sb.auth.signOut();showLockedScreen('تعذّر تحميل بيانات التطبيق. تحقق من تشغيل سياسات RLS وملف SQL.');toast(error.message);return;}
+  if(rowData){
+    try{S=normalizeCloudState(rowData.payload);cloudRevision=rowData.revision;cloudStateExists=true;}
+    catch(err){admin=false;await sb.auth.signOut();showLockedScreen('بيانات قاعدة البيانات تحتاج إلى مراجعة: '+err.message);return;}
+  }else{
+    S=EMPTY_STATE();cloudRevision=0;cloudStateExists=false;
+  }
+  cloudReady=true;
+  $('lb').textContent='خروج';
+  render();
+  if(!cloudStateExists){tab='st';render();$('sv').textContent='قاعدة البيانات جاهزة — استورد نسخة V3 القديمة من الإعدادات.';}
+  else $('sv').textContent='متصل بالسحابة';
+}
+
+function queueCloudSave(){
+  if(!cloudReady||!admin)return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(saveCloudState,650);
+}
+
+async function saveCloudState(){
+  if(!cloudReady||!admin)return;
+  if(cloudSaving){cloudSaveAgain=true;return;}
+  cloudSaving=true;
+  const snapshot=JSON.parse(JSON.stringify(S));
+  try{
+    let result;
+    if(!cloudStateExists){
+      result=await sb.from('app_state').insert({id:1,payload:snapshot,revision:1,updated_by:activeProfile.id}).select('revision').single();
+      if(!result.error){cloudStateExists=true;cloudRevision=result.data.revision;}
+      else if(result.error.code==='23505'){
+        $('sv').textContent='تعارض: توجد نسخة سحابية بالفعل. أعد تحميل الصفحة قبل المتابعة.';
+        toast('توجد جلسة أخرى أنشأت بيانات التطبيق. لم يتم استبدالها.');
+      }
+    }else{
+      const nextRevision=(Number(cloudRevision)||0)+1;
+      result=await sb.from('app_state').update({payload:snapshot,revision:nextRevision,updated_by:activeProfile.id,updated_at:new Date().toISOString()}).eq('id',1).eq('revision',cloudRevision).select('revision').maybeSingle();
+      if(!result.error&&result.data){cloudRevision=result.data.revision;}
+      else if(!result.error&&!result.data){
+        $('sv').textContent='تعارض في التعديلات؛ لم تُستبدل النسخة السحابية.';
+        toast('تم تعديل البيانات من جلسة أخرى. أعد تحميل الصفحة لتفادي فقدان التغييرات.');
+      }
+    }
+    if(result?.error){$('sv').textContent='تعذّر الحفظ السحابي';toast('خطأ حفظ: '+result.error.message);}
+    else if(result?.data){$('sv').textContent='تم الحفظ في Supabase';}
+  }catch(err){$('sv').textContent='تعذّر الحفظ السحابي';toast(err.message||'حدث خطأ غير متوقع أثناء الحفظ');}
+  finally{
+    cloudSaving=false;
+    if(cloudSaveAgain){cloudSaveAgain=false;queueCloudSave();}
+  }
+}
+
+async function importCloudBackup(){
+  const file=$('cloudImportFile')?.files?.[0];
+  if(!file){toast('اختر ملف JSON أولاً');return;}
+  if(!confirm('سيتم استبدال بيانات التطبيق الحالية بالبيانات الموجودة في الملف. هل أنشأت نسخة احتياطية من الحالة الحالية؟'))return;
+  try{
+    const parsed=JSON.parse(await file.text());
+    const imported=normalizeCloudState(parsed);
+    const old=S;S=imported;
+    if(!cloudStateExists){
+      const {data,error}=await sb.from('app_state').insert({id:1,payload:S,revision:1,updated_by:activeProfile.id}).select('revision').single();
+      if(error){S=old;throw error;} cloudStateExists=true;cloudRevision=data.revision;
+    }else{
+      const next=(Number(cloudRevision)||0)+1;
+      const {data,error}=await sb.from('app_state').update({payload:S,revision:next,updated_by:activeProfile.id,updated_at:new Date().toISOString()}).eq('id',1).eq('revision',cloudRevision).select('revision').maybeSingle();
+      if(error||!data){S=old;if(error)throw error;throw new Error('تعارض في النسخة السحابية. أعد تحميل التطبيق ثم حاول الاستيراد مجدداً.');}
+      cloudRevision=data.revision;
+    }
+    Y=Number(S.y)||Y;M=Number(S.m)||M;
+    render();toast('تم استيراد البيانات وحفظها في Supabase بنجاح');
+  }catch(err){toast('فشل الاستيراد: '+(err.message||'ملف غير صالح'));}
+}
+
+function exportCloudBackup(){
+  const clean={...S};['au','ah','as','fc'].forEach(k=>delete clean[k]);
+  const blob=new Blob([JSON.stringify(clean,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=`attendance-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+const originalBindForCloud=bind;
+bind=function(){
+  originalBindForCloud();
+  const importBtn=$('cloudImport');if(importBtn)importBtn.onclick=importCloudBackup;
+  const exportBtn=$('cloudExport');if(exportBtn)exportBtn.onclick=exportCloudBackup;
+};
+
+$('lb').onclick=async()=>{
+  if(admin){
+    await sb.auth.signOut();
+    admin=false;cloudReady=false;activeProfile=null;cloudRevision=null;cloudStateExists=false;
+    tab='sch';showLockedScreen('تم تسجيل الخروج. بيانات التطبيق لا تظهر قبل تسجيل دخول مدير مخوّل.');
+  }else login();
+};
+
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'&&admin){admin=false;cloudReady=false;activeProfile=null;showLockedScreen('انتهت الجلسة أو تم تسجيل الخروج.');}
+});
+
+async function initCloudApp(){
+  $('root').innerHTML='<section class="card" style="max-width:620px;margin:40px auto;padding:28px;text-align:center"><h2>جارٍ الاتصال بقاعدة البيانات…</h2><p class="mu">يتم التحقق من الجلسة والصلاحيات قبل تحميل بيانات الموظفين.</p></section>';
+  try{
+    const {data,error}=await sb.auth.getSession();
+    if(error)throw error;
+    if(data.session)await activateCloudSession(data.session);
+    else showLockedScreen();
+  }catch(err){showLockedScreen('تعذّر الاتصال بـ Supabase: '+(err.message||'تحقق من الإنترنت وإعدادات المشروع.'));}
+}
+
+void initCloudApp();
+
 </script></body></html>
