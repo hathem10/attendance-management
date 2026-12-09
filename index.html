@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- ATTENDANCE_CLOUD_AUTH_BUILD_20261209_01: Supabase Auth only; no local admin password -->
+
 <html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101c2d"><title>Attendance Application V3 — Continuous Rotation</title>
@@ -76,11 +78,7 @@ let pt;const save=()=>{clearTimeout(pt);pt=setTimeout(()=>{
  if(!cloudReady||!admin){$('sv').textContent='سجّل الدخول لحفظ التغييرات';return;}
  queueCloudSave();
  },500);render()};
-async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+s}}
 function modal(h){const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="sh">'+h+'</div>';o.onclick=e=>{if(e.target==o)o.remove()};document.body.appendChild(o);return o}
-function login(){const o=modal('<h3>دخول المدير</h3><div class="f"><input id="lu" placeholder="اسم المستخدم" autocomplete="off"></div><div class="f"><input id="lp" type="password" placeholder="كلمة المرور"></div><div class="f"><button class="p" id="go">دخول</button></div>');
- o.querySelector('#go').onclick=async()=>{if(o.querySelector('#lu').value.trim()==S.au&&await hash(o.querySelector('#lp').value)==S.ah){admin=true;o.remove();if(S.fc){tab='st';toast('غيّر كلمة المرور الافتراضية قبل المتابعة')}render()}else toast('بيانات الدخول غير صحيحة')}}
-$('lb').onclick=()=>{if(admin){admin=false;tab=tab=='st'||tab=='em'||tab=='ml'?'sch':tab;render()}else login()};
 $('pv').onclick=()=>{M--;if(M<1){M=12;Y--}render()};$('nx').onclick=()=>{M++;if(M>12){M=1;Y++}render()};
 function cellMenu(ei,d){const o=modal('<h3>'+esc(S.emps[ei].name)+' — يوم '+d+'</h3><div class="f" id="cs"></div>');
  LT().forEach(t=>{const b=document.createElement('button');b.innerHTML='<span class="c '+(t.c.match(/[صلس]/)?t.c:t.k?'ok':'bad')+'">'+esc(t.c)+'</span> '+esc(t.n);b.onclick=()=>{const e=S.emps[ei],s=(e.s[key()]||'').padEnd(dim(),' ').split('');s[d-1]=t.c;e.s[key()]=s.join('');o.remove();save()};o.querySelector('#cs').appendChild(b)})}
@@ -122,7 +120,7 @@ function bind(){document.querySelectorAll('#nav button').forEach(b=>b.onclick=()
  document.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{S.lv.splice(+b.dataset.ld,1);save()});
  q('#al',()=>{S.lv.push({c:'؟',n:'جديد',k:0,p:0});save()});
  const sr=$('sr');if(sr){sr.onchange=()=>{S.req=+sr.value||21;save()};$('sf').onchange=e=>{S.sf=+e.target.value||0;save()};
- $('cc').onclick=async()=>{const u=$('cu').value.trim(),p=$('cp').value;if(!u)return;S.au=u;if(p){S.ah=await hash(p);delete S.fc}save();toast('تم الحفظ')}}}
+ }}
 
 const CYD='صصصلسس',isL=c=>c&&!'صلس '.includes(c);
 function prevKey(){let y=Y,m=M-1;if(m<1){m=12;y--}return y+'-'+m}
@@ -173,9 +171,6 @@ const _vSt=vSt;vSt=()=>{let h=_vSt();
  const rule='<div class="card"><b>قاعدة الإجازات</b><p class="mu">عدد الإجازات المجانية في الشهر، ثم تُستقطع نسبة عن كل إجازة بعدها (للأنواع المعلَّمة «تخضع لقاعدة الإجازة»).</p><div class="f"><label>المجانية <input data-s="fr" type="number" value="'+(S.fr??1)+'" style="width:60px"></label><label>نسبة الاستقطاع % <input data-s="lp" type="number" value="'+(S.lp??10)+'" style="width:60px"></label><label>تُحسب من <select data-s="lb"><option value="m"'+(S.lb!='d'?' selected':'')+'>الراتب الشهري</option><option value="d"'+(S.lb=='d'?' selected':'')+'>الأجر اليومي</option></select></label></div></div>';
  return h.replace('<div class="card"><b>أنواع الإجازات</b>',rule+'<div class="card"><b>أنواع الإجازات</b>')};
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.s;if(k){S[k]=k=='lb'?t.value:(+t.value||0);save()}});
-async function hash(s){try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(s),'PBKDF2',false,['deriveBits']);
- const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(S.as||'x'),iterations:100000,hash:'SHA-256'},k,256);
- return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'p:'+s}}
 S.meals.forEach(m=>{if(m.p=='صصللسس')m.p=CYD});
 
 // -------------------- واجهة الإصدار الموسّع --------------------
@@ -286,7 +281,7 @@ bind=function(){
  document.querySelectorAll('[data-l]').forEach(i=>i.onchange=()=>{const t=S.lv[+i.dataset.i],k=i.dataset.l;t[k]=(k==='k'||k==='L')?i.checked?1:0:k==='p'?+i.value||0:i.value;save()});
  document.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{S.lv.splice(+b.dataset.ld,1);save()});
  q('#al',()=>{S.lv.push({c:'؟',n:'جديد',k:0,p:0});save()});
- const sr=$('sr');if(sr){sr.onchange=()=>{S.req=+sr.value||21;save()};$('sf').onchange=e=>{S.sf=+e.target.value||0;save()};q('#cc',async()=>{const u=$('cu').value.trim(),p=$('cp').value;if(!u)return;S.au=u;if(p){S.ah=await hash(p);delete S.fc}save();toast('تم حفظ إعدادات المدير')})}
+ const sr=$('sr');if(sr){sr.onchange=()=>{S.req=+sr.value||21;save()};$('sf').onchange=e=>{S.sf=+e.target.value||0;save()}}
  const search=$('empSearch');if(search)search.oninput=()=>{const val=search.value.trim().toLowerCase();document.querySelectorAll('[data-emp-row]').forEach(r=>r.hidden=!r.dataset.search.includes(val))};
  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{const a=b.dataset.action;tab=({schedule:'sch',employees:'em',shifts:'ml',leaves:'lv',reports:'rep'})[a]||a;render()});
  q('#exportReport',exportCsv);q('#exportFinance',exportFinanceCsv);q('#printReport',()=>window.print());
