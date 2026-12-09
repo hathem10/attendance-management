@@ -4,7 +4,7 @@
 insert into public.profiles (id, email, role, active)
 select id, email, 'admin', true
 from auth.users
-where lower(email) = lower('hythmalkbysy57@gmail.com')
+where lower(email) = lower('PUT_YOUR_MANAGER_EMAIL_HERE')
 on conflict (id) do update
 set email = excluded.email,
     role = 'admin',
@@ -15,4 +15,4 @@ set email = excluded.email,
 select u.email, p.id, p.role, p.active
 from auth.users u
 join public.profiles p on p.id = u.id
-where lower(u.email) = lower('hythmalkbysy57@gmail.com');
+where lower(u.email) = lower('PUT_YOUR_MANAGER_EMAIL_HERE');
