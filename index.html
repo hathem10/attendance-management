@@ -1,9 +1,7 @@
 <!doctype html>
-<!-- ATTENDANCE_CLOUD_AUTH_BUILD_20261209_01: Supabase Auth only; no local admin password -->
-
 <html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101c2d"><title>Attendance Application V3 — Continuous Rotation</title>
+<meta name="theme-color" content="#101c2d"><title>Attendance Application V3 — Stable Rotation V2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +18,7 @@
 .dashboard-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:16px}.lower-grid{grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr)}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:19px 20px;box-shadow:var(--shadow);min-width:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}.panel-heading h3{font-size:15px;margin:0;font-weight:800}.panel-heading p{font-size:11px;color:var(--muted);margin:3px 0 0}.panel-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:var(--surface-2);color:var(--primary);font-size:17px}.chart-area{padding:6px 3px 0}.chart-bars{height:170px;display:flex;align-items:flex-end;justify-content:space-around;gap:10px;border-bottom:1px solid var(--line);padding:0 12px}.chart-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;gap:7px}.chart-num{font-size:10px;font-weight:800;color:var(--muted)}.chart-track{height:125px;width:min(38px,70%);background:var(--surface-2);border-radius:9px 9px 4px 4px;display:flex;align-items:flex-end;overflow:hidden}.chart-fill{width:100%;background:linear-gradient(180deg,#35b99d,#16856f);border-radius:8px 8px 3px 3px;min-height:4px}.chart-day{font-size:11px;color:var(--muted);font-weight:700}.chart-foot{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;padding-top:11px}.completion{display:flex;align-items:center;gap:17px;padding:10px 0 15px}.completion-ring{--progress:0%;width:104px;height:104px;border-radius:50%;background:conic-gradient(var(--primary) var(--progress),var(--surface-2) 0);display:grid;place-items:center;position:relative;flex:0 0 104px}.completion-ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--surface)}.completion-ring div{position:relative;text-align:center;display:flex;flex-direction:column;line-height:1.2}.completion-ring strong{font-size:22px}.completion-ring small{font-size:10px;color:var(--muted)}.completion-copy{display:flex;flex-direction:column;gap:3px}.completion-copy b{font-size:17px}.completion-copy span,.completion-copy small{font-size:11px;color:var(--muted)}.mini-stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:12px;gap:12px}.mini-stats div{display:flex;flex-direction:column;gap:3px}.mini-stats span{font-size:10px;color:var(--muted)}.mini-stats b{font-size:16px}.group-bars{display:flex;flex-direction:column;gap:14px}.group-line-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;gap:10px}.group-line-head b{font-weight:800}.progress-track{height:7px;background:var(--surface-2);border-radius:10px;overflow:hidden}.progress-bar{height:100%;background:linear-gradient(90deg,#16856f,#44bda0);border-radius:10px}.text-button{border:0;background:transparent;color:var(--primary);font-size:11px;font-weight:800}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick-grid button{border:1px solid var(--line);background:var(--surface-2);border-radius:13px;padding:13px 11px;text-align:right;display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:var(--ink);transition:.18s}.quick-grid button:hover{border-color:var(--primary);background:var(--primary-soft);transform:translateY(-2px)}.quick-grid button>span{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--primary-soft);color:var(--primary);font-size:15px;margin-bottom:4px}.quick-grid b{font-size:12px}.quick-grid small{font-size:10px;color:var(--muted)}.notice-strip{display:flex;align-items:flex-start;gap:12px;padding:14px 17px;background:var(--blue-soft);border:1px solid color-mix(in srgb,var(--blue) 15%,transparent);border-radius:14px;color:var(--ink)}.notice-symbol{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:12px;font-weight:900;flex:0 0 23px}.notice-strip b{font-size:12px}.notice-strip p{font-size:11px;color:var(--muted);margin:2px 0 0}.inline-notice{margin:14px 0 0}
 .section-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:4px 0 1px}.section-intro h2{font-size:21px;margin:0;font-weight:800}.section-intro p{margin:5px 0 0;color:var(--muted);font-size:12px}.section-stat{min-width:100px;text-align:center;border:1px solid var(--line);background:var(--surface);padding:9px 16px;border-radius:13px;box-shadow:var(--shadow)}.section-stat b{display:block;font-size:21px;color:var(--primary);line-height:1.2}.section-stat span{font-size:10px;color:var(--muted)}.section-actions,.report-actions{display:flex;gap:8px;flex-wrap:wrap}.btn-primary,.btn-outline{border-radius:11px;padding:9px 15px;font-size:12px;font-weight:800}.btn-primary{border:1px solid var(--primary);background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}.btn-outline{border:1px solid var(--line);background:var(--surface);color:var(--ink)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}.add-employee-panel{border-top:3px solid var(--primary)}.employee-form{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:12px;align-items:end}.field{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--muted);font-weight:700}.field input,.field select,.search-input{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);padding:0 12px;outline:none;min-width:0}.field input:focus,.field select:focus,.search-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}.list-tools{display:flex;align-items:center;gap:8px}.counter-pill{font-size:10px;font-weight:800;background:var(--primary-soft);color:var(--primary);padding:5px 10px;border-radius:20px;white-space:nowrap}.search-input{height:36px;min-width:180px;font-size:11px}.table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px}.data-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:650px}.data-table th{background:var(--surface-2);color:var(--muted);font-weight:800;font-size:10px;text-align:right;white-space:nowrap;padding:12px 13px;border-bottom:1px solid var(--line)}.data-table td{padding:10px 13px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}.data-table tr:last-child td{border-bottom:0}.data-table tbody tr:hover td{background:color-mix(in srgb,var(--primary-soft) 35%,var(--surface))}.table-input{width:100%;min-width:90px;height:34px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);padding:4px 7px;font-size:11px}.table-input:focus{outline:0;border-color:var(--primary);background:var(--surface)}.name-input{min-width:180px;font-weight:700}.number-input{min-width:105px;text-align:center}.short-input{min-width:65px;max-width:72px}.row-index{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:var(--surface-2);color:var(--muted);font-size:10px}.icon-button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 9px;font-size:10px;font-weight:700}.danger-button{color:var(--red);border-color:var(--red-soft)}.table-footnote{font-size:10px;color:var(--muted);padding-top:12px}.employee-list-panel .panel-heading{margin-bottom:13px}
 /* جدول الدوام */
-.schedule-panel{padding:15px}.schedule-panel .lg{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 14px;color:var(--muted);font-size:11px}.schedule-panel .lg span{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);border-radius:8px;padding:4px 7px}.schedule-panel .sc{overflow:auto;border:1px solid var(--line);border-radius:13px;background:var(--surface);max-width:100%}.schedule-panel table{border-collapse:separate;border-spacing:0;font-size:11px;min-width:900px;width:max-content}.schedule-panel th,.schedule-panel td{padding:5px 2px;min-width:29px;text-align:center;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}.schedule-panel th{background:var(--surface-2);color:var(--muted);font-weight:800;position:sticky;top:0;z-index:2}.schedule-panel th:first-child,.schedule-panel td:first-child{position:sticky;right:0;background:var(--surface);min-width:165px;text-align:right;padding:6px 10px;z-index:3;white-space:nowrap}.schedule-panel th:first-child{background:var(--surface-2);z-index:4}.schedule-panel tr.g td{background:var(--primary-soft);font-weight:800;text-align:right;padding:7px 10px;color:var(--primary-dark)}.schedule-panel th small{display:block;color:var(--muted);font-weight:500;font-size:9px}.schedule-panel th.t{background:var(--primary-soft);color:var(--primary-dark)}.schedule-panel .c{display:inline-block;width:23px;line-height:23px;border-radius:7px;font-weight:800}.schedule-panel .c.ص{background:var(--amber-soft);color:#9a6a11}.schedule-panel .c.ل{background:var(--blue);color:#fff}.schedule-panel .c.س{background:var(--surface-2);color:var(--muted)}.schedule-panel .c.ok{background:var(--primary-soft);color:var(--primary-dark)}.schedule-panel .c.bad{background:var(--red-soft);color:var(--red)}.schedule-panel .adm td .c{cursor:pointer}.schedule-panel .adm td .c:hover{outline:2px solid var(--primary);outline-offset:1px}.schedule-panel .mu{color:var(--muted);font-size:11px}.schedule-panel>p{font-size:11px;color:var(--muted)}.schedule-panel .f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0}.schedule-panel .f button{border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);padding:8px 12px;font-size:11px;font-weight:700}.schedule-panel .f button.p{background:var(--primary);border-color:var(--primary);color:#fff}
+.schedule-panel{padding:15px}.schedule-panel .lg{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 14px;color:var(--muted);font-size:11px}.schedule-panel .lg span{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);border-radius:8px;padding:4px 7px}.schedule-panel .sc{overflow:auto;border:1px solid var(--line);border-radius:13px;background:var(--surface);max-width:100%;max-height:calc(100vh - 260px);min-height:280px}.schedule-panel table{border-collapse:separate;border-spacing:0;font-size:11px;min-width:900px;width:max-content}.schedule-panel th,.schedule-panel td{padding:5px 2px;min-width:29px;text-align:center;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}.schedule-panel th{background:var(--surface-2);color:var(--muted);font-weight:800;position:sticky;top:0;z-index:6}.schedule-panel th:first-child,.schedule-panel td:first-child{position:sticky;right:0;background:var(--surface);min-width:165px;text-align:right;padding:6px 10px;z-index:3;white-space:nowrap}.schedule-panel th:first-child{background:var(--surface-2);z-index:7}.schedule-panel tr.g td{background:var(--primary-soft);font-weight:800;text-align:right;padding:7px 10px;color:var(--primary-dark);position:static;z-index:auto}.schedule-panel th small{display:block;color:var(--muted);font-weight:500;font-size:9px}.schedule-panel th.t{background:var(--primary-soft);color:var(--primary-dark)}.schedule-panel .c{display:inline-block;width:23px;line-height:23px;border-radius:7px;font-weight:800}.schedule-panel .c.ص{background:var(--amber-soft);color:#9a6a11}.schedule-panel .c.ل{background:var(--blue);color:#fff}.schedule-panel .c.س{background:var(--surface-2);color:var(--muted)}.schedule-panel .c.ok{background:var(--primary-soft);color:var(--primary-dark)}.schedule-panel .c.bad{background:var(--red-soft);color:var(--red)}.schedule-panel .adm td .c{cursor:pointer}.schedule-panel td.nm{cursor:pointer}.schedule-panel td.nm:hover{color:var(--primary)}.schedule-panel .nm-edit{color:var(--primary);font-size:10px}.pe-c{display:inline-block;width:27px;line-height:27px;text-align:center;border-radius:7px;font-weight:800;margin:1px;font-size:13px}.pe-c.ص{background:var(--amber-soft);color:#9a6a11}.pe-c.ل{background:var(--blue);color:#fff}.pe-c.س{background:var(--surface-2);color:var(--muted)}.schedule-panel .adm td .c:hover{outline:2px solid var(--primary);outline-offset:1px}.schedule-panel .mu{color:var(--muted);font-size:11px}.schedule-panel>p{font-size:11px;color:var(--muted)}.schedule-panel .f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0}.schedule-panel .f button{border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);padding:8px 12px;font-size:11px;font-weight:700}.schedule-panel .f button.p{background:var(--primary);border-color:var(--primary);color:#fff}
 /* ملخص */.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.summary-grid h4{grid-column:1/-1;margin:8px 0 0;color:var(--primary);font-size:13px}.summary-grid .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow);margin:0}.summary-grid .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.summary-grid .mu{font-size:10px;color:var(--muted);margin-top:6px}.bd{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800}.bd.ok{background:var(--primary-soft);color:var(--primary-dark)}.bd.bad{background:var(--red-soft);color:var(--red)}.bd.z{background:var(--surface-2);color:var(--muted)}
 /* الوجبات والإعدادات */.shift-page,.settings-page{display:flex;flex-direction:column;gap:12px}.shift-page>p,.settings-page>p{color:var(--muted);font-size:12px}.shift-page .card,.settings-page .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:var(--shadow);margin:0}.shift-page .f,.settings-page .f{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:9px 0}.shift-page input,.shift-page select,.settings-page input,.settings-page select{border:1px solid var(--line);background:var(--surface-2);border-radius:9px;padding:7px 9px;color:var(--ink)}.shift-page label,.settings-page label{font-size:11px;color:var(--muted)}.shift-page button,.settings-page button{border:1px solid var(--line);border-radius:9px;padding:7px 12px;background:var(--surface-2);color:var(--ink);font-size:11px}.shift-page button.p,.settings-page button.p{background:var(--primary);color:#fff;border-color:var(--primary)}.settings-page button.d,.shift-page button.d{color:var(--red)}
 /* الإجازات */.compact-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.leave-list{display:flex;flex-direction:column}.leave-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line)}.leave-row:last-child{border-bottom:0}.leave-person{display:flex;align-items:center;gap:10px;min-width:180px}.avatar{width:36px;height:36px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:900}.leave-person b{display:block;font-size:12px}.leave-person small{display:block;color:var(--muted);font-size:10px}.leave-days{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;flex:1}.leave-chip{background:var(--amber-soft);color:#8c681a;border-radius:8px;padding:4px 7px;font-size:10px}.leave-chip b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;background:rgba(255,255,255,.6);margin-left:3px}.empty-state{padding:30px 15px;text-align:center;color:var(--muted);font-size:12px}.large-empty span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin:0 auto 9px;background:var(--primary-soft);color:var(--primary);font-size:23px}.large-empty b{display:block;color:var(--ink);font-size:13px}.large-empty p{margin:4px 0 0;font-size:11px}
@@ -40,7 +38,7 @@
 .cell-choice button.p{background:var(--primary);color:#fff;border-color:var(--primary)}
 .cell-modal-help{font-size:11px;color:var(--muted);line-height:1.8;margin:-5px 0 12px}
 @media(max-width:480px){.cell-choice{grid-template-columns:1fr 1fr}.cell-choice .choice-name{grid-column:1/-1}}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+.schedule-panel tr.day-repeat td:not(:first-child){text-align:center!important;font-size:10px;padding:4px 1px}.schedule-panel tr.day-repeat td:first-child{min-width:165px;text-align:right!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head><body>
 <div class="app-shell"><aside class="sidebar"><div class="brand"><div class="brand-logo">م</div><div class="brand-name"><b>إدارة المعمل</b><small>نظام شؤون العاملين والدوام</small></div></div><div class="side-caption">القائمة الرئيسية</div><nav id="nav"></nav><div class="side-spacer"></div><div class="sidebar-note"><b>نظام إدارة الدوام</b>واجهة تشغيلية لإدارة جداول الموظفين والوجبات والإجازات والتقارير.</div></aside><div id="navBackdrop"></div>
 <div class="workspace"><header class="topbar"><div class="topbar-right"><button class="top-icon-btn" id="menuToggle" aria-label="القائمة">☰</button><div><span class="topbar-title">نظام إدارة الموظفين</span><small class="topbar-subtitle">لوحة متابعة شؤون العاملين</small></div></div><div class="topbar-left"><span class="save-status" id="sv">جاهز</span><input id="globalSearch" class="search-input top-search" placeholder="بحث سريع عن موظف..." aria-label="بحث سريع"><button class="top-icon-btn" id="themeToggle" title="تغيير المظهر">☾</button><button id="lb" class="top-admin">دخول المدير</button></div></header>
@@ -56,7 +54,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const MN=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 let Y=new Date().getFullYear(),M=new Date().getMonth()+1,tab='home',admin=false,canPub=true,timer;
-const key=()=>Y+'-'+M, dim=()=>new Date(Y,M,0).getDate();
+const key=()=>Y+'-'+String(M).padStart(2,'0'), dim=()=>new Date(Y,M,0).getDate();
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(timer);timer=setTimeout(()=>e.style.display='none',3000)};
 const LT=()=>[{c:'ص',n:'صباحي',k:1},{c:'ل',n:'ليلي',k:1},{c:'س',n:'استراحة',k:0},...S.lv];
 const lt=c=>LT().find(x=>x.c===c);
@@ -78,7 +76,11 @@ let pt;const save=()=>{clearTimeout(pt);pt=setTimeout(()=>{
  if(!cloudReady||!admin){$('sv').textContent='سجّل الدخول لحفظ التغييرات';return;}
  queueCloudSave();
  },500);render()};
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+s}}
 function modal(h){const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="sh">'+h+'</div>';o.onclick=e=>{if(e.target==o)o.remove()};document.body.appendChild(o);return o}
+function login(){const o=modal('<h3>دخول المدير</h3><div class="f"><input id="lu" placeholder="اسم المستخدم" autocomplete="off"></div><div class="f"><input id="lp" type="password" placeholder="كلمة المرور"></div><div class="f"><button class="p" id="go">دخول</button></div>');
+ o.querySelector('#go').onclick=async()=>{if(o.querySelector('#lu').value.trim()==S.au&&await hash(o.querySelector('#lp').value)==S.ah){admin=true;o.remove();if(S.fc){tab='st';toast('غيّر كلمة المرور الافتراضية قبل المتابعة')}render()}else toast('بيانات الدخول غير صحيحة')}}
+$('lb').onclick=()=>{if(admin){admin=false;tab=tab=='st'||tab=='em'||tab=='ml'?'sch':tab;render()}else login()};
 $('pv').onclick=()=>{M--;if(M<1){M=12;Y--}render()};$('nx').onclick=()=>{M++;if(M>12){M=1;Y++}render()};
 function cellMenu(ei,d){const o=modal('<h3>'+esc(S.emps[ei].name)+' — يوم '+d+'</h3><div class="f" id="cs"></div>');
  LT().forEach(t=>{const b=document.createElement('button');b.innerHTML='<span class="c '+(t.c.match(/[صلس]/)?t.c:t.k?'ok':'bad')+'">'+esc(t.c)+'</span> '+esc(t.n);b.onclick=()=>{const e=S.emps[ei],s=(e.s[key()]||'').padEnd(dim(),' ').split('');s[d-1]=t.c;e.s[key()]=s.join('');o.remove();save()};o.querySelector('#cs').appendChild(b)})}
@@ -89,15 +91,16 @@ function vSch(){let h='<div class="lg">'+LT().map(t=>'<span><span class="c '+cls
  h+='<th>الأيام</th></tr>';
  S.meals.forEach((m,mi)=>{const es=S.emps.map((e,i)=>[e,i]).filter(x=>x[0].m==mi);if(!es.length)return;
  h+='<tr class="g"><td colspan="'+(d+2)+'">'+esc(m.n)+' ('+es.length+')</td></tr>';
- es.forEach(([e,i])=>{const r=row(e);h+='<tr><td>'+esc(e.name)+'</td>';for(let k=0;k<d;k++){const c=r.s[k]||' ';h+='<td'+(admin?' data-e="'+i+'" data-d="'+(k+1)+'"':'')+'>'+(c==' '?'<span class="mu">·</span>':'<span class="c '+cls(c)+'">'+esc(c)+'</span>')+'</td>'}h+='<td><b>'+r.w+'</b></td></tr>'})});
- h+='</table></div>';if(admin)h+='<p class="mu">اضغط على أي خانة لتغييرها أو تسجيل إجازة.</p><div class="f"><button class="p" id="ga">توليد جدول هذا الشهر تلقائياً</button></div>';return h}
+ h+='<tr class="g day-repeat"><td>اليوم</td>';for(let day=1;day<=d;day++){const wd=new Date(Y,M-1,day).getDay();h+='<td>'+day+'<small>'+WD[wd].slice(0,3)+'</small></td>'}h+='<td>العمل</td></tr>';
+ es.forEach(([e,i])=>{const r=row(e);h+='<tr><td'+(admin?' class="nm" data-empname="'+i+'" title="اضغط لتغيير ترتيب دوام هذا الموظف"':'')+'>'+esc(e.name)+(admin?' <span class="nm-edit">✎</span>':'')+'</td>';for(let k=0;k<d;k++){const c=r.s[k]||' ';h+='<td'+(admin?' data-e="'+i+'" data-d="'+(k+1)+'"':'')+'>'+(c==' '?'<span class="mu">·</span>':'<span class="c '+cls(c)+'">'+esc(c)+'</span>')+'</td>'}h+='<td><b>'+r.w+'</b></td></tr>'})});
+ h+='</table></div>';if(admin)h+='<p class="mu">اضغط على أي خانة لتغييرها أو تسجيل إجازة، وعلى اسم الموظف لتغيير ترتيب دوامه كاملاً.</p><div class="f"><button class="p" id="ga">توليد جدول هذا الشهر تلقائياً</button></div>';return h}
 function vSum(){let h='';S.meals.forEach((m,mi)=>{const es=S.emps.filter(e=>e.m==mi);if(!es.length)return;h+='<h4>'+esc(m.n)+'</h4>';
  es.forEach(e=>{const r=row(e),b=r.df<0?'<span class="bd bad">ناقص '+(-r.df)+'</span>':r.df>0?'<span class="bd ok">زائد '+r.df+'</span>':'<span class="bd z">مكتمل</span>';
  h+='<div class="card"><div class="row"><b>'+esc(e.name)+'</b>'+b+'</div><div class="mu">الدوام: '+r.w+' من '+r.req+' يوم'+(r.lv?' · إجازات/غياب: '+r.lv:'')+(r.sal?' · الاستقطاع: '+r.ded.toLocaleString('ar-IQ')+' د.ع':'')+'</div></div>'})});return h}
 function vEm(){let h='<div class="card"><b>إضافة موظف</b><div class="f"><input id="an" placeholder="الاسم"><select id="am">'+S.meals.map((m,i)=>'<option value="'+i+'">'+esc(m.n)+'</option>').join('')+'</select><input id="as" type="number" placeholder="الراتب" style="width:110px"><button class="p" id="aa">إضافة</button></div></div>';
  S.emps.forEach((e,i)=>{h+='<div class="card"><div class="f"><input data-k="name" data-i="'+i+'" value="'+esc(e.name)+'"><select data-k="m" data-i="'+i+'">'+S.meals.map((m,j)=>'<option value="'+j+'"'+(e.m==j?' selected':'')+'>'+esc(m.n)+'</option>').join('')+'</select></div><div class="f"><label>الراتب <input data-k="sal" data-i="'+i+'" type="number" value="'+(e.sal||'')+'" style="width:100px"></label><label>المطلوب <input data-k="r" data-i="'+i+'" type="number" value="'+(e.r||'')+'" placeholder="تلقائي" style="width:70px"></label><button class="d" data-del="'+i+'">حذف</button></div></div>'});return h}
 function vMl(){let h='<p class="mu">حدد عدد الموظفين بكل وجبة ثم اضغط توزيع، وسينظّم البرنامج تسلسل الدوام.</p>';
- S.meals.forEach((m,i)=>{h+='<div class="card"><div class="f"><input data-m="n" data-i="'+i+'" value="'+esc(m.n)+'"></div><div class="f"><label>العدد <input data-m="c" data-i="'+i+'" type="number" value="'+(m.c??S.emps.filter(e=>e.m==i).length)+'" style="width:60px"></label><label>المطلوب <input data-m="r" data-i="'+i+'" type="number" value="'+(m.r||'')+'" placeholder="'+S.req+'" style="width:60px"></label></div><div class="f">'+(m.fx?'<label>يوم الراحة <select data-m="rest" data-i="'+i+'">'+WD.map((w,j)=>'<option value="'+j+'"'+(m.rest==j?' selected':'')+'>'+w+'</option>').join('')+'</select></label>':'<label>نمط الدورة (ص ل س) <input data-m="p" data-i="'+i+'" value="'+esc(m.p||'صصللسس')+'" style="width:110px"></label><label>إزاحة <input data-m="off" data-i="'+i+'" type="number" value="'+(m.off||0)+'" style="width:56px"></label>')+'</div></div>'});
+ S.meals.forEach((m,i)=>{h+='<div class="card"><div class="f"><input data-m="n" data-i="'+i+'" value="'+esc(m.n)+'"></div><div class="f"><label>العدد <input data-m="c" data-i="'+i+'" type="number" value="'+(m.c??S.emps.filter(e=>e.m==i).length)+'" style="width:60px"></label><label>المطلوب <input data-m="r" data-i="'+i+'" type="number" value="'+(m.r||'')+'" placeholder="'+S.req+'" style="width:60px"></label></div><div class="f">'+(m.fx?'<label>يوم الراحة <select data-m="rest" data-i="'+i+'">'+WD.map((w,j)=>'<option value="'+j+'"'+(m.rest==j?' selected':'')+'>'+w+'</option>').join('')+'</select></label>':'<label>نمط الدورة (ص ل س) <input data-m="p" data-i="'+i+'" value="'+esc(mealPatternOf(i))+'" style="width:110px"></label><label>إزاحة <input data-m="off" data-i="'+i+'" type="number" value="'+(m.off||0)+'" style="width:56px"></label>')+'</div></div>'});
  return h+'<div class="f"><button id="am2">+ وجبة جديدة</button><button class="p" id="dist">توزيع الموظفين وتوليد الجدول</button></div>'}
 function vSt(){let h='<div class="card"><b>الدوام والاستقطاع</b><div class="f"><label>المطلوب الافتراضي (يوم) <input id="sr" type="number" value="'+S.req+'" style="width:70px"></label></div><div class="f"><label>معامل استقطاع يوم النقص (1 = يوم كامل) <input id="sf" type="number" step="0.1" value="'+S.sf+'" style="width:70px"></label></div></div><div class="card"><b>أنواع الإجازات</b><p class="mu">يحتسب: يُعدّ يوم دوام. عقوبة: عدد أيام إضافية تُستقطع عن كل يوم.</p>';
  S.lv.forEach((t,i)=>{h+='<div class="f"><input data-l="c" data-i="'+i+'" value="'+esc(t.c)+'" style="width:44px"><input data-l="n" data-i="'+i+'" value="'+esc(t.n)+'" style="width:110px"><label><input type="checkbox" data-l="k" data-i="'+i+'"'+(t.k?' checked':'')+'> يحتسب</label><label>عقوبة <input data-l="p" data-i="'+i+'" type="number" step="0.5" value="'+(t.p||0)+'" style="width:56px"></label><button class="d" data-ld="'+i+'">×</button></div>'});
@@ -120,7 +123,7 @@ function bind(){document.querySelectorAll('#nav button').forEach(b=>b.onclick=()
  document.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{S.lv.splice(+b.dataset.ld,1);save()});
  q('#al',()=>{S.lv.push({c:'؟',n:'جديد',k:0,p:0});save()});
  const sr=$('sr');if(sr){sr.onchange=()=>{S.req=+sr.value||21;save()};$('sf').onchange=e=>{S.sf=+e.target.value||0;save()};
- }}
+ $('cc').onclick=async()=>{const u=$('cu').value.trim(),p=$('cp').value;if(!u)return;S.au=u;if(p){S.ah=await hash(p);delete S.fc}save();toast('تم الحفظ')}}}
 
 const CYD='صصصلسس',isL=c=>c&&!'صلس '.includes(c);
 function prevKey(){let y=Y,m=M-1;if(m<1){m=12;y--}return y+'-'+m}
@@ -171,6 +174,9 @@ const _vSt=vSt;vSt=()=>{let h=_vSt();
  const rule='<div class="card"><b>قاعدة الإجازات</b><p class="mu">عدد الإجازات المجانية في الشهر، ثم تُستقطع نسبة عن كل إجازة بعدها (للأنواع المعلَّمة «تخضع لقاعدة الإجازة»).</p><div class="f"><label>المجانية <input data-s="fr" type="number" value="'+(S.fr??1)+'" style="width:60px"></label><label>نسبة الاستقطاع % <input data-s="lp" type="number" value="'+(S.lp??10)+'" style="width:60px"></label><label>تُحسب من <select data-s="lb"><option value="m"'+(S.lb!='d'?' selected':'')+'>الراتب الشهري</option><option value="d"'+(S.lb=='d'?' selected':'')+'>الأجر اليومي</option></select></label></div></div>';
  return h.replace('<div class="card"><b>أنواع الإجازات</b>',rule+'<div class="card"><b>أنواع الإجازات</b>')};
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.s;if(k){S[k]=k=='lb'?t.value:(+t.value||0);save()}});
+async function hash(s){try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(s),'PBKDF2',false,['deriveBits']);
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(S.as||'x'),iterations:100000,hash:'SHA-256'},k,256);
+ return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'p:'+s}}
 S.meals.forEach(m=>{if(m.p=='صصللسس')m.p=CYD});
 
 // -------------------- واجهة الإصدار الموسّع --------------------
@@ -178,6 +184,7 @@ const PAGE_META={
  home:['لوحة التحكم','نظرة سريعة على حالة الدوام والموظفين خلال الشهر المحدد.'],
  sch:['جدول الدوام','عرض شهري شامل مع إمكانية تعديل حالة أي يوم من الجدول.'],
  sum:['ملخص الدوام','متابعة أيام الدوام المطلوبة والمنفذة وحالة كل موظف.'],
+ ac:['حسابات الدخول','إنشاء حسابات الموظفين وإدارة كلمات المرور.'],
  em:['إدارة الموظفين','إضافة الموظفين وتعديل بياناتهم وتوزيعهم على الوجبات.'],
  ml:['الوجبات والمجاميع','تنظيم مجموعات العمل وقواعد توليد دورة الدوام.'],
  lv:['الإجازات والغياب','متابعة الإجازات والغيابات المسجلة في جدول الشهر.'],
@@ -190,6 +197,7 @@ const NAV_ITEMS=[
  ['sch','جدول الدوام','▦','الدوام'],
  ['sum','ملخص الدوام','▤','الدوام'],
  ['em','الموظفون','♙','الإدارة'],
+ ['ac','حسابات الدخول','⚿','الإدارة'],
  ['ml','الوجبات والمجاميع','⇄','الإدارة'],
  ['lv','الإجازات والغياب','◷','الإدارة'],
  ['fin','الرواتب والاستقطاعات','د.ع','الإدارة'],
@@ -219,8 +227,8 @@ function vDash(){
 function vEmployees(){
  let h=`<div class="section-intro"><div><span class="eyebrow">إدارة الموارد البشرية</span><h2>قائمة الموظفين</h2><p>إضافة الموظفين وتحديث بياناتهم وتوزيعهم على مجموعات التشغيل.</p></div><div class="section-stat"><b>${num(S.emps.length)}</b><span>إجمالي الموظفين</span></div></div>`;
  h+=`<div class="panel add-employee-panel"><div class="panel-heading"><div><h3>إضافة موظف جديد</h3><p>أدخل البيانات الأساسية ثم اضغط إضافة</p></div><span class="panel-icon">＋</span></div><div class="employee-form"><label class="field"><span>اسم الموظف</span><input id="an" placeholder="اكتب الاسم الكامل" autocomplete="off"></label><label class="field"><span>مجموعة العمل</span><select id="am">${S.meals.map((m,i)=>`<option value="${i}">${esc(m.n)}</option>`).join('')}</select></label><label class="field"><span>الراتب الشهري (د.ع)</span><input id="as" type="number" min="0" placeholder="0"></label><button class="btn-primary" id="aa">＋ إضافة الموظف</button></div></div>`;
- h+=`<div class="panel employee-list-panel"><div class="panel-heading"><div><h3>سجل الموظفين</h3><p>تعديل الاسم والمجموعة والراتب وأيام الاستحقاق</p></div><div class="list-tools"><span class="counter-pill">${num(S.emps.length)} سجل</span><input id="empSearch" class="search-input" placeholder="⌕ بحث بالاسم..."></div></div><div class="table-wrap"><table class="data-table employee-table"><thead><tr><th>#</th><th>اسم الموظف</th><th>مجموعة العمل</th><th>الراتب الشهري</th><th>الاستحقاق</th><th>إجراء</th></tr></thead><tbody>`;
- S.emps.forEach((e,i)=>{h+=`<tr data-emp-row data-search="${esc(e.name.toLowerCase())}"><td><span class="row-index">${num(i+1)}</span></td><td><input class="table-input name-input" data-k="name" data-i="${i}" value="${esc(e.name)}"></td><td><select class="table-input" data-k="m" data-i="${i}">${S.meals.map((m,j)=>`<option value="${j}"${e.m==j?' selected':''}>${esc(m.n)}</option>`).join('')}</select></td><td><input class="table-input number-input" data-k="sal" data-i="${i}" type="number" min="0" value="${e.sal||''}" placeholder="غير محدد"></td><td><input class="table-input number-input short-input" data-k="r" data-i="${i}" type="number" min="0" value="${e.r||''}" placeholder="${S.req}"></td><td><button class="icon-button danger-button" data-del="${i}" title="حذف الموظف">حذف</button></td></tr>`});
+ h+=`<div class="panel employee-list-panel"><div class="panel-heading"><div><h3>سجل الموظفين</h3><p>تعديل الاسم والمجموعة والراتب وأيام الاستحقاق</p></div><div class="list-tools"><span class="counter-pill">${num(S.emps.length)} سجل</span><input id="empSearch" class="search-input" placeholder="⌕ بحث بالاسم..."></div></div><div class="table-wrap"><table class="data-table employee-table"><thead><tr><th>#</th><th>اسم الموظف</th><th>مجموعة العمل</th><th>الراتب الشهري</th><th>الاستحقاق</th><th>نمط خاص</th><th>إجراء</th></tr></thead><tbody>`;
+ S.emps.forEach((e,i)=>{h+=`<tr data-emp-row data-search="${esc(e.name.toLowerCase())}"><td><span class="row-index">${num(i+1)}</span></td><td><input class="table-input name-input" data-k="name" data-i="${i}" value="${esc(e.name)}"></td><td><select class="table-input" data-k="m" data-i="${i}">${S.meals.map((m,j)=>`<option value="${j}"${e.m==j?' selected':''}>${esc(m.n)}</option>`).join('')}</select></td><td><input class="table-input number-input" data-k="sal" data-i="${i}" type="number" min="0" value="${e.sal||''}" placeholder="غير محدد"></td><td><input class="table-input number-input short-input" data-k="r" data-i="${i}" type="number" min="0" value="${e.r||''}" placeholder="${S.req}"></td><td>${patCell(e,i)}</td><td><button class="icon-button danger-button" data-del="${i}" title="حذف الموظف">حذف</button></td></tr>`});
  h+=`</tbody></table></div><div class="table-footnote">تُحفظ التعديلات عند تغيير الحقل. حذف الموظف يزيل سجله من بيانات هذا التطبيق.</div></div>`;
  return h;
 }
@@ -253,16 +261,16 @@ vMl=()=>`<div class="section-intro"><div><span class="eyebrow">إدارة الت
 const oldVSt=vSt;
 vSt=()=>`<div class="section-intro"><div><span class="eyebrow">تهيئة التطبيق</span><h2>إعدادات النظام</h2><p>ضبط طريقة احتساب الدوام والإجازات وبيانات دخول المدير.</p></div></div><div class="settings-page">${oldVSt()}</div>`;
 render=function(){
- if(!admin&&['em','ml','lv','fin','rep','st'].includes(tab))tab='home';
+ if(!admin&&['em','ac','ml','lv','fin','rep','st'].includes(tab))tab='home';
  const meta=PAGE_META[tab]||PAGE_META.home;
  const visibleNav=NAV_ITEMS.filter(x=>x[3]==='عام'||x[3]==='الدوام'||admin);
  const navGroups=[['عام','نظرة عامة'],['الدوام','متابعة الدوام'],['الإدارة','إدارة المعمل'],['النظام','التقارير والنظام']];
  $('nav').innerHTML=navGroups.map(([group,label])=>{const items=visibleNav.filter(x=>x[3]===group);return items.length?`<div class="nav-section-label">${label}</div>`+items.map(x=>`<button class="nav-item ${tab===x[0]?'active':''}" data-t="${x[0]}"><span class="nav-icon">${x[2]}</span><span>${x[1]}</span>${x[0]==='em'&&admin?`<small>${S.emps.length}</small>`:''}</button>`).join(''):''}).join('');
  $('ttl').textContent=meta[0];const pd=$('pageDesc');if(pd)pd.textContent=meta[1];
- $('lb').textContent=admin?'خروج المدير':'دخول المدير';$('lb').className=admin?'top-admin logged-in':'top-admin';
+ $('lb').textContent=admin?'خروج المدير':(activeProfile?'خروج':'تسجيل الدخول');$('lb').className=(admin||activeProfile)?'top-admin logged-in':'top-admin';
  $('mn').textContent=MN[M-1]+' '+Y;$('sv').textContent=$('sv').textContent||'جاهز';
  const mb=$('monthBar');if(mb)mb.hidden=!['home','sch','sum','lv','fin','rep'].includes(tab);
- const views={home:vDash,sch:vSch,sum:vSum,em:vEmployees,ml:vMl,lv:vLeaves,fin:vFinance,rep:vReports,st:vSt};
+ const views={home:vDash,sch:vSch,sum:vSum,ac:vAccounts,em:vEmployees,ml:vMl,lv:vLeaves,fin:vFinance,rep:vReports,st:vSt};
  $('root').innerHTML=(views[tab]||vDash)();
  document.body.classList.toggle('admin-mode',admin);
  bind();
@@ -281,7 +289,7 @@ bind=function(){
  document.querySelectorAll('[data-l]').forEach(i=>i.onchange=()=>{const t=S.lv[+i.dataset.i],k=i.dataset.l;t[k]=(k==='k'||k==='L')?i.checked?1:0:k==='p'?+i.value||0:i.value;save()});
  document.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{S.lv.splice(+b.dataset.ld,1);save()});
  q('#al',()=>{S.lv.push({c:'؟',n:'جديد',k:0,p:0});save()});
- const sr=$('sr');if(sr){sr.onchange=()=>{S.req=+sr.value||21;save()};$('sf').onchange=e=>{S.sf=+e.target.value||0;save()}}
+ const sr=$('sr');if(sr){sr.onchange=()=>{S.req=+sr.value||21;save()};$('sf').onchange=e=>{S.sf=+e.target.value||0;save()};q('#cc',async()=>{const u=$('cu').value.trim(),p=$('cp').value;if(!u)return;S.au=u;if(p){S.ah=await hash(p);delete S.fc}save();toast('تم حفظ إعدادات المدير')})}
  const search=$('empSearch');if(search)search.oninput=()=>{const val=search.value.trim().toLowerCase();document.querySelectorAll('[data-emp-row]').forEach(r=>r.hidden=!r.dataset.search.includes(val))};
  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{const a=b.dataset.action;tab=({schedule:'sch',employees:'em',shifts:'ml',leaves:'lv',reports:'rep'})[a]||a;render()});
  q('#exportReport',exportCsv);q('#exportFinance',exportFinanceCsv);q('#printReport',()=>window.print());
@@ -309,9 +317,11 @@ const monthOrdinal = k => { const [y,m]=String(k).split('-').map(Number); return
 const monthKeyFromOrdinal = n => `${Math.floor(n/12)}-${String(modRotation(n,12)+1).padStart(2,'0')}`;
 const daysForKey = k => { const [y,m]=String(k).split('-').map(Number); return new Date(y,m,0).getDate(); };
 const patternForEmployee = e => {
+  const custom=String(e.pat||'').replace(/\s/g,'');
+  if(custom.length>=2&&custom.length<=14&&[...custom].every(c=>ROTATION_CODES.includes(c))&&/[صل]/.test(custom))return custom;
   const m=S.meals[e.m]||{};
-  const p=String(m.p||'صصصلسس').replace(/\s/g,'');
-  return [...p].every(c=>ROTATION_CODES.includes(c)) && p.length ? p : 'صصصلسس';
+  const p=String(m.p||'').replace(/\s/g,'');
+  return (p && !['صصصلسس','صصللسس'].includes(p) && [...p].every(c=>ROTATION_CODES.includes(c)) && p.includes('ل') && p.length>=3) ? p : 'صصصلس';
 };
 function ensureEmployeeMaps(e){
   if(!e.s || typeof e.s!=='object') e.s={};
@@ -361,8 +371,8 @@ function rotationInfoForExisting(e,k){
   const m=S.meals[e.m]||{};
   const base=getExistingBase(e,k);
   if(base===null) return null;
-  if(m.fx){
-    if(!e.rotation[k] || !e.rotation[k].fixed) e.rotation[k]={fixed:true,pattern:`fixed:${m.rest??5}`,start:null,next:null};
+  if(isFixedMorning(e)){
+    if(!e.rotation[k] || !e.rotation[k].fixed) e.rotation[k]={fixed:true,pattern:`fixed:${restDayOf(e)}`,start:null,next:null};
     return e.rotation[k];
   }
   const p=patternForEmployee(e);
@@ -374,16 +384,27 @@ function rotationInfoForExisting(e,k){
 }
 
 function previousScheduledMonth(e,targetKey){
+  // لا نتجاوز أي شهر مفقود: الشهر المرجعي الوحيد هو الشهر التقويمي السابق مباشرة.
   ensureEmployeeMaps(e);
-  const targetOrd=monthOrdinal(targetKey);
-  const keys=[...new Set([...Object.keys(e.s),...Object.keys(e.base)])]
-    .filter(k=>/^\d{4}-\d{1,2}$/.test(k) && monthOrdinal(k)<targetOrd)
-    .sort((a,b)=>monthOrdinal(b)-monthOrdinal(a));
-  for(const k of keys){
-    const base=getExistingBase(e,k);
-    if(base!==null && base.length) return {key:k,base};
-  }
-  return null;
+  const prevKey=monthKeyFromOrdinal(monthOrdinal(targetKey)-1);
+  const base=getExistingBase(e,prevKey);
+  return base!==null && base.length ? {key:prevKey,base} : null;
+}
+
+// أحدث شهر سابق له جدول (حتى لو كان بعيداً) مع عدد أيام الفجوة بينه وبين الشهر الهدف.
+// الدورة مستمرة دائماً: الأيام الواقعة في أشهر غير موجودة تُحسب ضمن تقدّم الدورة ولا تعيدها إلى البداية.
+function lastKnownMonth(e,targetKey){
+  ensureEmployeeMaps(e);
+  const tOrd=monthOrdinal(targetKey);let best=null;
+  new Set([...Object.keys(e.s),...Object.keys(e.base)]).forEach(k=>{
+    if(!/^\d{4}-\d{1,2}$/.test(k))return;
+    const o=monthOrdinal(k);if(o>=tOrd)return;
+    const b=getExistingBase(e,k);if(b===null||!b.length)return;
+    if(!best||o>best.ord)best={key:k,ord:o,base:b};
+  });
+  if(!best)return null;
+  let gap=0;for(let o=best.ord+1;o<tOrd;o++)gap+=daysForKey(monthKeyFromOrdinal(o));
+  best.gap=gap;return best;
 }
 
 function phaseForNewMonth(e,employeeIndex,targetKey,pattern){
@@ -440,104 +461,239 @@ function balanceOneSchedule(row,e,m,previousCode=''){
   }
 }
 
-function generateGroupMonth(mi,targetKey){
-  const m=S.meals[mi]||{},D=daysForKey(targetKey),pattern=patternForEmployee({m:mi});
-  const members=[];
-  S.emps.forEach((e,i)=>{if(e.m==mi)members.push({e,i});});
-  if(!members.length)return false;
+// ===== محرك V7: مرساة مشتركة للوجبة + استراحات إضافية موزعة على الصباحي الأول/الثاني =====
+// دورة الوجبة (افتراضياً 5 أيام): ص ص ص ل س. الصباحي الثالث والليلي في نفس اليوم لكل أعضاء الوجبة،
+// وتتقدم المرساة يومياً عبر الأشهر بلا إعادة ضبط. ما زاد عن المطلوب (21) يتحول إلى استراحة على الصباحي الأول أو الثاني فقط.
+const DEFAULT_CYCLE='صصصلس',LEGACY_CYCLES=['صصصلسس','صصللسس'];
+const daysBetweenKeys=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return Math.round((Date.UTC(y2,m2-1,1)-Date.UTC(y1,m1-1,1))/864e5)};
+function mealPatternOf(mi){
+  const m=S.meals[mi]||{};let p=String(m.p||'').replace(/\s/g,'');
+  if(!p||LEGACY_CYCLES.includes(p))return DEFAULT_CYCLE;
+  return ([...p].every(c=>ROTATION_CODES.includes(c))&&p.includes('ل')&&p.length>=3)?p:DEFAULT_CYCLE;
+}
+function customPatternError(c,mp){
+  if(!c)return '';
+  if(c.length<2||c.length>14)return 'طول النمط من يومين إلى 14 يوماً';
+  if(![...c].every(x=>ROTATION_CODES.includes(x)))return 'استخدم الحروف ص و ل و س فقط';
+  if(!/[صل]/.test(c))return 'يجب أن يحتوي النمط على يوم دوام واحد على الأقل';
+  // النمط الخاص مستقل تماماً عن دورة الوجبة، حتى لو كان بالطول نفسه.
+  return '';
+}
+function customPatternOf(e){const c=String(e.pat||'').replace(/\s/g,'');return c&&!customPatternError(c,mealPatternOf(e.m))?c:''}
+const empPatternOf=e=>customPatternOf(e)||mealPatternOf(e.m);
+const reqOf=(e,m,D)=>Math.min(D,+e.r||+m.r||+S.req||21);
 
-  const baseRows=[],grid=[],starts=[],previousCodes=[];
-  members.forEach(({e,i})=>{
-    ensureEmployeeMaps(e);
-    if(m.fx){
-      const [y,mm]=targetKey.split('-').map(Number),rest=Number.isInteger(+m.rest)?+m.rest:5;
-      const row=Array.from({length:D},(_,d)=>new Date(y,mm-1,d+1).getDay()===rest?'س':'ص');
-      baseRows.push(row);grid.push(row.slice());starts.push(null);previousCodes.push('');
-      e.rotation[targetKey]={fixed:true,pattern:`fixed:${rest}`,start:null,next:null};
-    }else{
-      const start=phaseForNewMonth(e,i,targetKey,pattern);
-      const row=Array.from({length:D},(_,d)=>pattern[(start+d)%pattern.length]);
-      baseRows.push(row);grid.push(row.slice());starts.push(start);previousCodes.push(pattern[modRotation(start-1,pattern.length)]);
-      e.rotation[targetKey]={pattern,start,next:modRotation(start+D,pattern.length)};
-    }
+// ===== موظفون بدوام صباحي ثابت وراحة أسبوعية (الجمعة افتراضياً) =====
+// هؤلاء خارج دورة الوجبات تماماً: جدولهم يُبنى من التقويم مباشرة (ص كل يوم عدا يوم الراحة)،
+// فلا يعتمدون على الشهر السابق، ولا يوقفون معاينة الشهر القادم، ولا يؤثرون على مرساة الوجبة.
+const FIXED_MORNING_NAMES=['م. عبدالله عبدالمجيد حمود','ذاكر دويح خليفه','غسان هيثم شعبان','عمر طارق حسين','محمد عبد الرحمن خلف'];
+const normEmpName=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^\s*م[.\s]\s*/,'').replace(/[\s.]+/g,'');
+const FIXED_MORNING_SET=new Set(FIXED_MORNING_NAMES.map(normEmpName));
+function autoFixedMorning(e){return !!e&&(!!(S.meals[e.m]&&S.meals[e.m].fx)||FIXED_MORNING_SET.has(normEmpName(e.name)))}
+function isFixedMorning(e){
+  if(!e)return false;
+  if(S.meals[e.m]&&S.meals[e.m].fx)return true;
+  if(e.fixedAM===true)return true;
+  if(e.fixedAM===false)return false;
+  return autoFixedMorning(e);
+}
+function restDayOf(e){
+  const m=S.meals[e.m]||{};
+  if(m.fx)return Number.isInteger(+m.rest)?+m.rest:5;
+  return (e.fixedRest!=null&&e.fixedRest!==''&&Number.isInteger(+e.fixedRest))?+e.fixedRest:5;
+}
+function fixedRowForEmp(e,targetKey,D){const[y,mm]=targetKey.split('-').map(Number),rest=restDayOf(e);return Array.from({length:D},(_,d)=>new Date(y,mm-1,d+1).getDay()===rest?'س':'ص')}
+function generateFixedMorningMonth(e,targetKey){
+  ensureEmployeeMaps(e);
+  const m=S.meals[e.m]||{},D=daysForKey(targetKey),rest=restDayOf(e),row=fixedRowForEmp(e,targetKey,D),pl=row.slice();
+  balanceOneSchedule(pl,e,{...m,fx:true},'');
+  e.base[targetKey]=row.join('');e.planned[targetKey]=pl.join('');
+  e.rotation[targetKey]={fixed:true,pattern:`fixed:${rest}`,start:null,next:null};
+  e.s[targetKey]=composeVisibleSchedule(e,targetKey);
+}
+function prevCodeOf(e,targetKey){const a=previousScheduledMonth(e,targetKey);if(!a)return '';const s=String((e.planned&&e.planned[a.key])||a.base||'').trimEnd(),c=s.slice(-1);return c&&'صلس'.includes(c)?c:''}
+// استمرار موظف مستقل (نمط خاص بطول مختلف عن دورة الوجبة)
+function startIndexFor(e,pat,targetKey,j){
+  const L=pat.length,a=lastKnownMonth(e,targetKey);
+  if(!a)return modRotation(j,L);
+  const r=e.rotation&&e.rotation[a.key];
+  // عند انتقال الموظف لأول مرة من نمط إلى نمط خاص، يبدأ النمط الجديد من بدايته.
+  if(r&&typeof r.pattern==='string'&&r.pattern!==pat)return modRotation(j,L);
+  const nx=(r&&r.pattern===pat&&Number.isInteger(r.next))?r.next:inferNextRotationIndex(a.base,pat);
+  return modRotation(nx+a.gap,L);
+}
+// استنتاج نقطة استمرار الوجبة من المناوبة الليلية الثابتة.
+// الاستراحات الإضافية قد تستبدل الصباحي الأول/الثاني، لذلك لا نعتمد عليها لاستنتاج المرحلة.
+function inferNextGroupPhase(sequence,pattern){
+  const chars=[...String(sequence||'')],nightIndex=pattern.indexOf('ل');
+  if(nightIndex<0||[...pattern].filter(c=>c==='ل').length!==1)return inferNextRotationIndex(sequence,pattern);
+  let lastNight=-1;
+  for(let d=chars.length-1;d>=0;d--)if(chars[d]==='ل'){lastNight=d;break;}
+  if(lastNight<0)return inferNextRotationIndex(sequence,pattern);
+  // بعد آخر ليلة نعدّ بقية أيام الشهر ثم ننتقل إلى أول يوم في الشهر التالي.
+  return modRotation(nightIndex+(chars.length-lastNight),pattern.length);
+}
+// مرساة الوجبة: رقم اليوم في الدورة عند اليوم الأول من الشهر، مشتركة بين كل الأعضاء
+function mealAnchorStart(mi,targetKey){
+  // نقرأ نقطة الاستمرار من بيانات الشهر السابق مباشرة، وليس من شهر قديم متباعد.
+  const m=S.meals[mi]||{},pat=mealPatternOf(mi),L=pat.length;
+  const members=S.emps.filter(e=>e.m==mi&&!customPatternOf(e)&&!isFixedMorning(e));
+  const phases=[];
+  members.forEach(e=>{
+    const prior=lastKnownMonth(e,targetKey);
+    if(!prior)return; // موظف جديد: يتبع مرساة الوجبة المشتركة.
+    const r=e.rotation&&e.rotation[prior.key];
+    const next=(r&&r.pattern===pat&&Number.isInteger(r.next))
+      ? modRotation(r.next+prior.gap,L) : modRotation(inferNextGroupPhase(prior.base,pat)+prior.gap,L);
+    phases.push(next);
   });
-
-  const restCount=day=>grid.filter(r=>r[day]==='س').length;
-  const attendance=r=>r.filter(c=>{const t=lt(c);return t&&t.k}).length;
-  members.forEach(({e},gi)=>balanceOneSchedule(grid[gi],e,m,previousCodes[gi]));
-
-  // توزيع الاستراحات على الأيام بصورة أقرب للتوازن، مع منع الانتقال المباشر من الليلي إلى الصباحي.
-  if(!m.fx){
-    const totalRest=grid.flat().filter(c=>c==='س').length;
-    const maxPerDay=Math.ceil(totalRest/Math.max(1,D));
-    const bad=(r,i)=>((i>0&&r[i-1]==='ل'&&r[i]==='ص')||(i<D-1&&r[i]==='ل'&&r[i+1]==='ص')||(i===0&&previousCodes[grid.indexOf(r)]==='ل'&&r[i]==='ص'));
-    for(let pass=0;pass<60;pass++){
-      let changed=false;
-      for(let d=0;d<D;d++){
-        let rests=restCount(d);
-        if(rests<=maxPerDay)continue;
-        for(let gi=0;gi<grid.length;gi++){
-          const r=grid[gi]; if(r[d]!=='س')continue;
-          for(const offset of [-1,1,-2,2,-3,3,-4,4]){
-            const target=d+offset;
-            if(target<0||target>=D||r[target]!=='ص'||restCount(target)>=rests-1)continue;
-            r[d]='ص';r[target]='س';
-            if(!bad(r,d)&&!bad(r,target)&&!bad(r,d-1)&&!bad(r,target-1)){changed=true;break;}
-            r[d]='س';r[target]='ص';
-          }
-          rests=restCount(d);
-          if(rests<=maxPerDay)break;
-        }
-      }
-      if(!changed)break;
+  let start=modRotation((+m.off||mi),L);
+  if(phases.length){
+    const counts=new Map();phases.forEach(v=>counts.set(v,(counts.get(v)||0)+1));
+    start=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];
+  }
+  m.anchor={key:targetKey,start,pattern:pat};
+  return start;
+}
+const posKinds=p=>[...p].map((c,i)=>c==='ل'?'fix':(c==='ص'?(p[(i+1)%p.length]==='ل'?'fix':'pre'):'post'));
+function optimizeRow(row,ctx){
+  const {D,kind,base,R,rc}=ctx;
+  const current=row.filter(c=>c==='ص'||c==='ل').length;
+  const need=Math.max(0,current-R);
+  if(!need)return row;
+  // الافتراضي: يسمح بالاستراحة الإضافية على الصباحي الأول والثاني فقط.
+  // النمط الخاص: يسمح بها على أي يوم عمل، مع الحفاظ على كونه صباحياً أو ليلياً عند إعادته.
+  const candidates=[];
+  for(let d=0;d<D;d++){
+    const allowed=kind[d]==='pre'||kind[d]==='any';
+    if(allowed&&base[d]!=='س'&&(row[d]==='ص'||row[d]==='ل')){
+      const neighbourRest=(d>0&&row[d-1]==='س'?1:0)+(d+1<D&&row[d+1]==='س'?1:0);
+      const score=(rc[d]||0)*100+neighbourRest*35+(d%2)*0.01+d*0.0001;
+      candidates.push({d,score});
     }
   }
-
-  members.forEach(({e},gi)=>{
-    e.base[targetKey]=baseRows[gi].join('');
-    e.planned[targetKey]=grid[gi].join('');
-    e.s[targetKey]=composeVisibleSchedule(e,targetKey);
+  candidates.sort((a,b)=>a.score-b.score);
+  for(const c of candidates.slice(0,need))row[c.d]='س';
+  return row;
+}
+// النمط الافتراضي مشترك على مستوى الوجبة؛ أما النمط الخاص فيستمر مستقلاً حتى لو ساوى طول دورة الوجبة.
+function startFor(e,mi,pat,custom,targetKey,j){
+  return custom?startIndexFor(e,pat,targetKey,j):mealAnchorStart(mi,targetKey);
+}
+function buildCtx(e,m,pat,custom,targetKey,j,rc){
+  const D=daysForKey(targetKey),L=pat.length,start=startFor(e,e.m,pat,custom,targetKey,j),kinds=posKinds(pat);
+  const idx=Array.from({length:D},(_,d)=>(start+d)%L),base=idx.map(k=>pat[k]);
+  return {D,L,start,pat,custom,base,kind:idx.map(k=>custom?'any':kinds[k]),R:reqOf(e,m,D),prev:prevCodeOf(e,targetKey),rc};
+}
+function fixedMealRow(m,targetKey,D){const[y,mm]=targetKey.split('-').map(Number),rest=Number.isInteger(+m.rest)?+m.rest:5;return Array.from({length:D},(_,d)=>new Date(y,mm-1,d+1).getDay()===rest?'س':'ص')}
+function storeRow(e,targetKey,base,planned,pattern,start){
+  ensureEmployeeMaps(e);const D=base.length;
+  e.base[targetKey]=base.join('');e.planned[targetKey]=planned.join('');
+  e.rotation[targetKey]={pattern,start,next:modRotation(start+D,pattern.length)};
+  e.s[targetKey]=composeVisibleSchedule(e,targetKey);
+}
+function generateGroupMonth(mi,targetKey){
+  const m=S.meals[mi]||{},D=daysForKey(targetKey),members=[],fixedMembers=[];
+  S.emps.forEach((e,i)=>{if(e.m==mi)(!m.fx&&isFixedMorning(e)?fixedMembers:members).push({e,i})});
+  fixedMembers.forEach(({e})=>generateFixedMorningMonth(e,targetKey));
+  if(!members.length)return fixedMembers.length>0;
+  if(m.fx){
+    const rest=Number.isInteger(+m.rest)?+m.rest:5;
+    members.forEach(({e})=>{ensureEmployeeMaps(e);const row=fixedMealRow(m,targetKey,D),pl=row.slice();balanceOneSchedule(pl,e,m,'');
+      e.base[targetKey]=row.join('');e.planned[targetKey]=pl.join('');e.rotation[targetKey]={fixed:true,pattern:`fixed:${rest}`,start:null,next:null};e.s[targetKey]=composeVisibleSchedule(e,targetKey)});
+    return true;
+  }
+  const rc=Array(D).fill(0),rows=[],mp=mealPatternOf(mi);
+  members.forEach(({e},j)=>{
+    const cp=customPatternOf(e),pat=cp||mp,ctx=buildCtx(e,m,pat,!!cp,targetKey,j,rc);
+    const planned=optimizeRow(ctx.base.slice(),ctx);rows.push({e,pat,ctx,planned});
+    planned.forEach((x,d)=>{if(x==='س')rc[d]++});
   });
+  for(let pass=0;pass<3;pass++)rows.forEach(r=>{r.planned.forEach((x,d)=>{if(x==='س')rc[d]--});optimizeRow(r.planned,r.ctx);r.planned.forEach((x,d)=>{if(x==='س')rc[d]++})});
+  rows.forEach(r=>storeRow(r.e,targetKey,r.ctx.base,r.planned,r.pat,r.ctx.start));
   return true;
 }
-
 function generateEmployeeMonth(e,employeeIndex,targetKey,force=false){
   ensureEmployeeMaps(e);
   const m=S.meals[e.m]||{},D=daysForKey(targetKey);
-  if(!force && typeof e.s[targetKey]==='string'){
+  if(!force&&typeof e.s[targetKey]==='string'){
     if(typeof e.base[targetKey]!=='string')e.base[targetKey]=e.s[targetKey];
     if(typeof e.planned[targetKey]!=='string')e.planned[targetKey]=e.s[targetKey];
-    rotationInfoForExisting(e,targetKey);
-    return false;
+    rotationInfoForExisting(e,targetKey);return false;
   }
-  let base=[] ,planned=[];
-  if(m.fx){
-    const [y,mm]=targetKey.split('-').map(Number),rest=Number.isInteger(+m.rest)?+m.rest:5;
-    base=Array.from({length:D},(_,i)=>new Date(y,mm-1,i+1).getDay()===rest?'س':'ص');
-    e.rotation[targetKey]={fixed:true,pattern:`fixed:${rest}`,start:null,next:null};
-  }else{
-    const pattern=patternForEmployee(e),start=phaseForNewMonth(e,employeeIndex,targetKey,pattern);
-    base=Array.from({length:D},(_,i)=>pattern[(start+i)%pattern.length]);
-    e.rotation[targetKey]={pattern,start,next:modRotation(start+D,pattern.length)};
+  if(isFixedMorning(e)){generateFixedMorningMonth(e,targetKey);return true;}
+  if(m.fx||!S.meals[e.m]){
+    const rest=Number.isInteger(+m.rest)?+m.rest:5,base=m.fx?fixedMealRow(m,targetKey,D):Array.from({length:D},()=>'س'),pl=base.slice();
+    if(m.fx)balanceOneSchedule(pl,e,m,'');
+    e.base[targetKey]=base.join('');e.planned[targetKey]=pl.join('');e.rotation[targetKey]={fixed:true,pattern:`fixed:${rest}`,start:null,next:null};e.s[targetKey]=composeVisibleSchedule(e,targetKey);return true;
   }
-  planned=base.slice();
-  const previousCode=m.fx?'':(patternForEmployee(e)[modRotation((e.rotation[targetKey].start??0)-1,patternForEmployee(e).length)]);
-  balanceOneSchedule(planned,e,m,previousCode);
-  e.base[targetKey]=base.join('');
-  e.planned[targetKey]=planned.join('');
-  e.s[targetKey]=composeVisibleSchedule(e,targetKey);
-  return true;
+  const rc=Array(D).fill(0),mates=S.emps.filter(o=>o.m==e.m);
+  mates.forEach(o=>{if(o!==e&&o.planned&&typeof o.planned[targetKey]==='string')[...o.planned[targetKey]].forEach((x,d)=>{if(x==='س'&&d<D)rc[d]++})});
+  const cp=customPatternOf(e),pat=cp||mealPatternOf(e.m),ctx=buildCtx(e,m,pat,!!cp,targetKey,Math.max(0,mates.indexOf(e)),rc);
+  const planned=optimizeRow(ctx.base.slice(),ctx);
+  storeRow(e,targetKey,ctx.base,planned,pat,ctx.start);return true;
+}
+// إعادة توليد موظف واحد من الشهر المعروض فصاعداً (الأشهر اللاحقة الموجودة فقط) دون المساس بغيره
+function regenEmployeeFrom(e,i,fromKey){
+  ensureEmployeeMaps(e);
+  const del=Array.isArray(S.deletedMonths)?S.deletedMonths:[];
+  const later=Object.keys(e.s||{}).filter(k=>monthOrdinal(k)>monthOrdinal(fromKey)&&!del.includes(k)).sort((a,b)=>monthOrdinal(a)-monthOrdinal(b));
+  [fromKey,...later].forEach(k=>generateEmployeeMonth(e,i,k,true));
+}
+
+let lastScheduleWarning='';
+function scheduleContinuityProblem(targetKey){
+  const targetOrd=monthOrdinal(targetKey),prevKey=monthKeyFromOrdinal(targetOrd-1),prevDays=daysForKey(prevKey);
+  const problems=[];
+  S.emps.forEach(e=>{
+    ensureEmployeeMaps(e);
+    if(isFixedMorning(e))return; // صباحي ثابت بلا دورة: لا يحتاج الشهر السابق
+    const last=lastKnownMonth(e,targetKey);
+    if(!last)return; // موظف جديد بلا تاريخ: يتبع مرساة الوجبة
+    const need=daysForKey(last.key),have=String(last.base).length;
+    if(have<need)problems.push(`${e.name}: جدول ${last.key} غير مكتمل (${have}/${need} يوم)`);
+  });
+  if(problems.length)return problems.slice(0,5).join('؛ ');
+  // اختلاف مؤشرات الدوران داخل الوجبة لا يعني أن الشهر السابق ناقص.
+  // بعض الجداول القديمة أُنشئت بإزاحات فردية؛ عند التوليد نعتمد الطور الأكثر تكراراً
+  // ونستنتج المرحلة من آخر مناوبة ليلية ثابتة (لا من الاستراحات الإضافية)،
+  // ثم نكتب مرساة واحدة للوجبة في الشهر الجديد، بدلاً من إيقاف المعاينة.
+  return problems.length?problems.slice(0,5).join('؛ '):'';
+}
+
+function phaseReconciliationNotes(targetKey){
+  const prevKey=monthKeyFromOrdinal(monthOrdinal(targetKey)-1),notes=[];
+  S.meals.forEach((m,mi)=>{
+    if(m.fx)return;
+    const pat=mealPatternOf(mi),members=S.emps.filter(e=>e.m==mi&&!customPatternOf(e)&&!isFixedMorning(e)&&lastKnownMonth(e,targetKey));
+    const gapped=members.filter(e=>lastKnownMonth(e,targetKey).gap>0);
+    if(gapped.length)notes.push(`${m.n||'الوجبة '+(mi+1)}: ${gapped.length} موظف بلا جدول للشهر السابق مباشرة؛ استمرت دورتهم من آخر جدول معروف مع احتساب الأيام الفاصلة`);
+    if(members.length<2)return;
+    const phases=members.map(e=>{
+      const L0=lastKnownMonth(e,targetKey),r=e.rotation&&e.rotation[L0.key];
+      return (r&&r.pattern===pat&&Number.isInteger(r.next))?modRotation(r.next+L0.gap,pat.length):modRotation(inferNextGroupPhase(L0.base,pat)+L0.gap,pat.length);
+    });
+    const counts=new Map();phases.forEach(v=>counts.set(v,(counts.get(v)||0)+1));
+    if(counts.size>1){
+      const [phase,count]=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0];
+      notes.push(`${m.n||'الوجبة '+(mi+1)}: تم اختيار نقطة الاستمرار الأكثر تكراراً (${count} من ${phases.length}) وتوحيد النمط الافتراضي عليها`);
+    }
+  });
+  return notes;
 }
 
 function ensureMonthSchedule(y=Y,m=M,automatic=true){
   const targetKey=`${y}-${String(m).padStart(2,'0')}`;
-  const targetOrd=monthOrdinal(targetKey);
-  const now=new Date(),currentOrd=now.getFullYear()*12+now.getMonth();
+  if(Array.isArray(S.deletedMonths)&&S.deletedMonths.includes(targetKey)){
+    if(S.y!==y||S.m!==m){S.y=y;S.m=m;}
+    return false;
+  }
+  const targetOrd=monthOrdinal(targetKey),now=new Date(),currentOrd=now.getFullYear()*12+now.getMonth();
   let changed=false;
   if(S.y!==y||S.m!==m){S.y=y;S.m=m;changed=true;}
-  // لا ننشئ جداول تاريخية غير موجودة تلقائياً؛ يمكن للمدير إنشاؤها يدوياً عند الحاجة.
-  if(automatic && targetOrd<currentOrd) return changed;
+  if(automatic&&targetOrd<currentOrd)return changed;
 
+  // أصلح بيانات الأشهر المحفوظة فقط؛ لا ننشئ جدولاً رسمياً تلقائياً عند فتح الصفحة.
   S.emps.forEach(e=>{
     ensureEmployeeMaps(e);
     if(typeof e.s[targetKey]==='string'){
@@ -546,18 +702,24 @@ function ensureMonthSchedule(y=Y,m=M,automatic=true){
       if(!e.rotation[targetKey]){rotationInfoForExisting(e,targetKey);changed=true;}
     }
   });
+  const missing=S.emps.some(e=>typeof e.s[targetKey]!=='string');
+  if(automatic){
+    lastScheduleWarning=missing?scheduleContinuityProblem(targetKey):'';
+    return changed;
+  }
 
+  lastScheduleWarning=scheduleContinuityProblem(targetKey);
+  if(lastScheduleWarning)return changed;
   S.meals.forEach((meal,mi)=>{
     const members=S.emps.map((e,i)=>({e,i})).filter(x=>x.e.m==mi);
     if(!members.length)return;
-    const missing=members.filter(x=>typeof x.e.s[targetKey]!=='string');
-    if(!missing.length)return;
-    if(missing.length===members.length){generateGroupMonth(mi,targetKey);changed=true;}
-    else missing.forEach(({e,i})=>{if(generateEmployeeMonth(e,i,targetKey,false))changed=true;});
+    const absent=members.filter(x=>typeof x.e.s[targetKey]!=='string');
+    if(!absent.length)return;
+    if(absent.length===members.length){generateGroupMonth(mi,targetKey);changed=true;}
+    else absent.forEach(({e,i})=>{if(generateEmployeeMonth(e,i,targetKey,false))changed=true;});
   });
-  // الموظفون الذين لا تتبع مجموعتهم فهرساً صالحاً.
   S.emps.forEach((e,i)=>{
-    if(typeof e.s[targetKey]!=='string' && !S.meals[e.m]){
+    if(typeof e.s[targetKey]!=='string'&&!S.meals[e.m]){
       if(generateEmployeeMonth(e,i,targetKey,false))changed=true;
     }
   });
@@ -579,8 +741,15 @@ gen=function(mi,ei){
 
 // التوليد اليدوي أصبح آمناً: الافتراضي يُكمل الناقص فقط، وforce يُستخدم بعد إعادة توزيع المجموعة.
 genAll=function(force=false){
+  const alreadyComplete=S.emps.every(e=>typeof e.s[key()]==='string');
+  if(alreadyComplete&&!force){toast('جدول هذا الشهر موجود بالفعل');return true;}
+  if(!force&&!confirm('سيتم إنشاء الجداول الناقصة واعتمادها كجدول رسمي لهذا الشهر. إذا كنت تريد المراجعة والتصدير قبل الاعتماد، استخدم معاينة الشهر القادم. المتابعة؟'))return false;
+  const continuity=scheduleContinuityProblem(key());
+  if(continuity){lastScheduleWarning=continuity;toast('توقف التوليد لحماية تسلسل الدوام: '+continuity);return false;}
+  lastScheduleWarning='';
   let changed=false;
   if(force){
+    if(Array.isArray(S.deletedMonths))S.deletedMonths=S.deletedMonths.filter(k=>k!==key());
     S.emps.forEach(e=>{
       ensureEmployeeMaps(e);
       delete e.s[key()];delete e.base[key()];delete e.planned[key()];delete e.rotation[key()];
@@ -608,7 +777,7 @@ cellMenu=function(ei,d){
   ensureEmployeeMaps(e);
   const m=S.meals[e.m]||{};
   const options=LT().map(t=>{
-    const canCycle=!m.fx && ROTATION_CODES.includes(t.c);
+    const canCycle=!isFixedMorning(e) && ROTATION_CODES.includes(t.c);
     return `<div class="cell-choice">
       <span class="choice-name"><span class="c ${cls(t.c)}">${esc(t.c)}</span> ${esc(t.n)}</span>
       <button data-mode="once" data-code="${esc(t.c)}">هذا اليوم فقط</button>
@@ -656,17 +825,188 @@ cellMenu=function(ei,d){
 const originalContinuousScheduleView=vSch;
 vSch=function(){
   let html=originalContinuousScheduleView();
-  html=html.replace('توليد جدول هذا الشهر تلقائياً','إنشاء الجداول الناقصة');
-  return html+`<div class="rotation-note"><b>آلية الدورة المستمرة:</b> ينتقل نمط الدوام إلى الشهر التالي من آخر نقطة وصل إليها، وتستمر الدورة أثناء الإجازات والغياب. تعديل «هذا اليوم فقط» لا يغيّر مسار الدورة، بينما «تعديل الدورة من هنا» يغيّر التسلسل ابتداءً من التاريخ المحدد.</div>`;
+  html=html.replace('توليد جدول هذا الشهر تلقائياً','توليد واعتماد الجداول الناقصة مباشرة');
+  const deleteControl=admin?`<div class="f" style="margin-top:12px"><button type="button" id="deleteViewedMonth" style="border:1px solid var(--red);color:var(--red);background:var(--surface);border-radius:9px;padding:8px 12px;font-weight:700">حذف جدول هذا الشهر</button></div>`:'';
+  const continuity=lastScheduleWarning?`<div class="notice-strip inline-notice" style="background:var(--red-soft);border-color:var(--red);"><span class="notice-symbol" style="background:var(--red)">!</span><div><b>تم إيقاف توليد الشهر لحماية تسلسل الدوام</b><p>${esc(lastScheduleWarning)}. أكمل جدول الشهر السابق أو أصلح نقطة الاستمرار ثم أعد المحاولة.</p></div></div>`:'';
+  return html+deleteControl+continuity+(admin?monthPreviewPanel():'')+`<div class="rotation-note"><b>آلية الدورة المستمرة:</b> لا يُنشأ شهر جديد إلا بعد التحقق من اكتمال الشهر السابق مباشرة لكل موظف قديم، واستنتاج نقطة استمرار موحدة من أكثر مؤشرات الوجبة تكراراً عند وجود اختلافات قديمة. تستمر الدورة عبر نهاية الشهر ولا تُعاد من بدايتها. النمط الخاص للموظف مستقل تماماً عن الوجبة.</div>`;
 };
 
-// كل مرة تُفتح فيها الصفحة أو يتغير الشهر، يُنشأ الجدول الناقص تلقائياً مرة واحدة.
+// ================= معاينة الشهر القادم دون اعتماده =================
+function nextMonthKey(fromKey=key()){
+  return monthKeyFromOrdinal(monthOrdinal(fromKey)+1);
+}
+function previewSignature(fromKey=key()){
+  const next=nextMonthKey(fromKey);
+  const employees=S.emps.map(e=>({name:e.name,m:e.m,pat:e.pat||'',r:e.r||0,...(e.fixedAM===undefined?{}:{fixedAM:e.fixedAM}),...(e.fixedRest===undefined?{}:{fixedRest:e.fixedRest}),base:e.base?.[fromKey]||'',planned:e.planned?.[fromKey]||e.s?.[fromKey]||'',rotation:e.rotation?.[fromKey]||null}));
+  return JSON.stringify({fromKey,next,req:S.req,meals:S.meals,employees});
+}
+function createMonthPreview(fromKey=key()){
+  if(!admin||!cloudReady){toast('يجب تسجيل الدخول كمدير أولاً');return null;}
+  const targetKey=nextMonthKey(fromKey),issue=scheduleContinuityProblem(targetKey);
+  if(issue){toast('لا يمكن إنشاء المعاينة: '+issue);return null;}
+  const original=S,oldWarning=lastScheduleWarning;
+  const phaseNotes=phaseReconciliationNotes(targetKey);
+  let draft;
+  try{
+    draft=JSON.parse(JSON.stringify(S));
+    S=draft;
+    if(!S.monthPreviews||typeof S.monthPreviews!=='object')S.monthPreviews={};
+    if(Array.isArray(S.deletedMonths))S.deletedMonths=S.deletedMonths.filter(k=>k!==targetKey);
+    S.emps.forEach(e=>{
+      ensureEmployeeMaps(e);
+      ['s','base','planned','rotation','overrides'].forEach(f=>delete e[f][targetKey]);
+    });
+    S.meals.forEach((m,mi)=>generateGroupMonth(mi,targetKey));
+    S.emps.forEach((e,i)=>{if(!S.meals[e.m])generateEmployeeMonth(e,i,targetKey,true)});
+    const D=daysForKey(targetKey);
+    const employees=S.emps.map((e,i)=>{
+      const schedule=String(e.s[targetKey]||'').padEnd(D,' ').slice(0,D);
+      const required=reqOf(e,S.meals[e.m]||{},D);
+      const work=[...schedule].filter(c=>c==='ص'||c==='ل').length;
+      return {index:i,name:e.name,mealIndex:e.m,mealName:S.meals[e.m]?.n||'بدون مجموعة',schedule,base:String(e.base[targetKey]||''),rotation:e.rotation[targetKey]||null,work,required};
+    });
+    const bad=employees.filter(e=>e.work!==e.required);
+    const warnings=[];
+    if(phaseNotes.length)warnings.push('تصحيح تلقائي لاختلافات قديمة: '+phaseNotes.join('؛ ')+'.');
+    if(bad.length)warnings.push(`${bad.length} موظف لم يصل إلى العدد المطلوب بسبب حدود نمطه.`);
+    draft={targetKey,fromKey,createdAt:new Date().toISOString(),signature:previewSignatureFromState(original,fromKey),days:D,employees,warning:warnings.join(' ')};
+  }catch(err){
+    toast('تعذّر إنشاء المعاينة: '+(err.message||'خطأ غير معروف'));return null;
+  }finally{S=original;lastScheduleWarning=oldWarning;}
+  if(!S.monthPreviews||typeof S.monthPreviews!=='object')S.monthPreviews={};
+  S.monthPreviews[targetKey]=draft;
+  queueCloudSave();
+  toast(`تم إنشاء مسودة ${monthName(targetKey)} دون اعتمادها`);
+  return draft;
+}
+function previewSignatureFromState(state,fromKey){
+  const next=nextMonthKey(fromKey);
+  const employees=state.emps.map(e=>({name:e.name,m:e.m,pat:e.pat||'',r:e.r||0,...(e.fixedAM===undefined?{}:{fixedAM:e.fixedAM}),...(e.fixedRest===undefined?{}:{fixedRest:e.fixedRest}),base:e.base?.[fromKey]||'',planned:e.planned?.[fromKey]||e.s?.[fromKey]||'',rotation:e.rotation?.[fromKey]||null}));
+  return JSON.stringify({fromKey,next,req:state.req,meals:state.meals,employees});
+}
+function currentPreview(fromKey=key()){
+  const target=nextMonthKey(fromKey),draft=S.monthPreviews?.[target];
+  if(!draft)return null;
+  return {...draft,stale:draft.signature!==previewSignature(fromKey)};
+}
+function draftForMonth(targetKey){
+  const draft=S.monthPreviews?.[targetKey];
+  if(!draft)return null;
+  return {...draft,stale:draft.signature!==previewSignatureFromState(S,draft.fromKey)};
+}
+function monthName(k){const [y,m]=k.split('-').map(Number);return `${MN[m-1]} ${y}`}
+function monthPreviewPanel(){
+  const target=nextMonthKey(key()),draft=currentPreview(key()),current=draftForMonth(key());
+  const now=new Date(),isFinal=now.getFullYear()===Y&&now.getMonth()+1===M&&now.getDate()>=daysForKey(key())-2;
+  const status=draft?(draft.stale?'المعاينة قديمة — يلزم تحديثها':'المعاينة جاهزة — مسودة غير معتمدة'):(isFinal?'موعد إنشاء معاينة الشهر القادم':'يمكنك إنشاء معاينة يدوية قبل موعدها');
+  let h='';
+  if(current){
+    const approved=!!current.approvedAt;
+    const state=approved?'تم اعتماد هذه المسودة كجدول رسمي':current.stale?'المسودة قديمة — لا يمكن اعتمادها':'المسودة جاهزة للمراجعة والاعتماد';
+    h+=`<div class="panel" style="margin-top:14px;border-right:4px solid var(--primary)"><div class="panel-heading"><div><h3>مسودة الشهر المعروض: ${esc(monthName(key()))}</h3><p>${esc(state)}. ${approved?'الجدول الرسمي محفوظ في بيانات الموظفين.':'لن تصبح جدولاً رسمياً إلا بعد ضغط زر الاعتماد.'}</p></div><span class="panel-icon">✓</span></div><div class="section-actions">${!current.stale?`<button type="button" class="btn-outline" id="openCurrentDraft">عرض المسودة وتصديرها</button>`:''}${!approved&&!current.stale?`<button type="button" class="btn-primary" id="approveCurrentDraft">اعتماد جدول هذا الشهر</button>`:''}</div>${current.warning?`<p class="table-footnote">${esc(current.warning)}</p>`:''}</div>`;
+  }
+  h+=`<div class="panel" style="margin-top:14px;border-right:4px solid var(--blue)"><div class="panel-heading"><div><h3>معاينة ${esc(monthName(target))}</h3><p>${esc(status)}. هذه المسودة لا تغيّر جدول الشهر الحالي ولا تعتمد جدول الشهر القادم.</p></div><span class="panel-icon">◷</span></div><div class="section-actions"><button type="button" class="btn-primary" id="createMonthPreview">${draft?'تحديث المعاينة':'إنشاء معاينة الشهر القادم'}</button>${draft?`<button type="button" class="btn-outline" id="openMonthPreview" ${draft.stale?'disabled':''}>عرض وتصدير المعاينة</button>`:''}</div>${draft?.warning?`<p class="table-footnote">${esc(draft.warning)}</p>`:''}</div>`;
+  return h;
+}
+function approveMonthPreview(targetKey){
+  if(!admin||!cloudReady){toast('الاعتماد متاح للمدير فقط');return false;}
+  const draft=draftForMonth(targetKey);
+  if(!draft){toast('لا توجد مسودة لهذا الشهر');return false;}
+  if(draft.stale){toast('المسودة قديمة؛ أنشئها مجدداً اعتماداً على الشهر السابق');return false;}
+  if(draft.employees.length!==S.emps.length){toast('تغير عدد الموظفين منذ إنشاء المسودة؛ أعد إنشائها');return false;}
+  if(!draft.employees.every((item,i)=>item&&item.name===S.emps[i].name&&item.mealIndex===S.emps[i].m)){toast('تغير ترتيب الموظفين أو مجموعاتهم؛ أعد إنشاء المسودة قبل الاعتماد');return false;}
+  if(S.emps.some(e=>typeof e.s[targetKey]==='string')){toast('يوجد جدول رسمي محفوظ لهذا الشهر؛ لن نستبدله تلقائياً');return false;}
+  const issue=scheduleContinuityProblem(targetKey);
+  if(issue){toast('لا يمكن الاعتماد: '+issue);return false;}
+  if(!confirm(`اعتماد جدول ${monthName(targetKey)}؟ سيتم نقله من المسودة إلى الجداول الرسمية لجميع الموظفين.`))return false;
+  S.emps.forEach((e,i)=>{
+    const item=draft.employees[i];
+    ensureEmployeeMaps(e);
+    e.base[targetKey]=item.base;
+    e.planned[targetKey]=item.schedule;
+    e.rotation[targetKey]=item.rotation;
+    delete e.overrides[targetKey];
+    e.s[targetKey]=composeVisibleSchedule(e,targetKey);
+  });
+  if(Array.isArray(S.deletedMonths))S.deletedMonths=S.deletedMonths.filter(k=>k!==targetKey);
+  S.monthPreviews[targetKey].approvedAt=new Date().toISOString();
+  queueCloudSave();render();toast(`تم اعتماد جدول ${monthName(targetKey)}`);return true;
+}
+function previewTableHtml(draft){
+  const [y,m]=draft.targetKey.split('-').map(Number),D=draft.days;
+  let h=`<div class="table-wrap"><table class="data-table" style="min-width:${Math.max(780,165+D*32)}px"><thead><tr><th>الموظف</th>`;
+  for(let d=1;d<=D;d++){const wd=WD[new Date(y,m-1,d).getDay()];h+=`<th>${d}<small style="display:block">${wd.slice(0,3)}</small></th>`}
+  h+='<th>العمل</th></tr></thead><tbody>';
+  S.meals.forEach((meal,mi)=>{
+    const group=draft.employees.filter(e=>e.mealIndex===mi);if(!group.length)return;
+    h+=`<tr><td colspan="${D+2}" style="background:var(--primary-soft);font-weight:800;color:var(--primary-dark)">${esc(meal.n)} (${group.length})</td></tr>`;
+    group.forEach(e=>{h+=`<tr><td><b>${esc(e.name)}</b></td>`;for(const c of e.schedule){h+=`<td>${c===' '?'<span class="mu">·</span>':`<span class="c ${cls(c)}">${esc(c)}</span>`}</td>`}h+=`<td><b>${e.work}/${e.required}</b></td></tr>`});
+  });
+  const noGroup=draft.employees.filter(e=>!S.meals[e.mealIndex]);
+  noGroup.forEach(e=>{h+=`<tr><td><b>${esc(e.name)}</b></td>`;for(const c of e.schedule)h+=`<td>${c===' '?'·':esc(c)}</td>`;h+=`<td>${e.work}/${e.required}</td></tr>`});
+  return h+'</tbody></table></div>';
+}
+function openMonthPreview(draft){
+  const o=modal(`<h3>مسودة جدول ${esc(monthName(draft.targetKey))}</h3><p class="mu">مبنية على نهاية ${esc(monthName(draft.fromKey))}. لم يتم اعتمادها أو استبدال الجدول الرسمي.</p>${draft.warning?`<p style="color:var(--red)">${esc(draft.warning)}</p>`:''}<div id="previewTableMount"></div><div class="f" style="justify-content:flex-end;margin-top:14px"><button type="button" id="previewWord" class="p">تصدير Word</button><button type="button" id="previewPdf">طباعة / حفظ PDF</button><button type="button" id="previewClose">إغلاق</button></div>`);
+  const sh=o.querySelector('.sh');sh.style.maxWidth='1400px';sh.style.width='96vw';
+  o.querySelector('#previewTableMount').innerHTML=previewTableHtml(draft);
+  o.querySelector('#previewClose').onclick=()=>o.remove();
+  o.querySelector('#previewWord').onclick=()=>downloadPreviewWord(draft);
+  o.querySelector('#previewPdf').onclick=()=>printPreviewPdf(draft);
+}
+function previewDocumentHtml(draft){
+  const table=previewTableHtml(draft);
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جدول ${esc(monthName(draft.targetKey))}</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:18px;color:#162235}h2,p{text-align:center}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #aeb8c4;padding:4px 2px;text-align:center;white-space:nowrap}th{background:#edf2f7}td:first-child,th:first-child{text-align:right;min-width:130px}.c{font-weight:bold}.ص{background:#fff2d5}.ل{background:#377dd2;color:white}.س{background:#edf0f4}@media print{body{margin:8mm}table{font-size:8px}}</style></head><body><h2>جدول الدوام — ${esc(monthName(draft.targetKey))}</h2><p>مسودة غير معتمدة — مبنية على نهاية ${esc(monthName(draft.fromKey))}</p>${table}</body></html>`;
+}
+function downloadPreviewWord(draft){
+  const blob=new Blob(['\ufeff',previewDocumentHtml(draft)],{type:'application/msword;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`جدول-مسودة-${draft.targetKey}.doc`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('تم تجهيز ملف Word');
+}
+function printPreviewPdf(draft){
+  const w=window.open('','_blank');if(!w){toast('اسمح بفتح النوافذ المنبثقة لتصدير PDF');return;}
+  w.document.open();w.document.write(previewDocumentHtml(draft));w.document.close();w.focus();setTimeout(()=>w.print(),350);
+}
+function maybeAutoCreatePreview(){
+  if(!admin||!cloudReady)return;
+  const now=new Date();
+  if(now.getFullYear()!==Y||now.getMonth()+1!==M||now.getDate()<daysForKey(key())-2)return;
+  const existing=currentPreview(key());
+  if(!existing||existing.stale)createMonthPreview(key());
+}
+document.addEventListener('click',ev=>{
+  if(ev.target.closest&&ev.target.closest('#createMonthPreview')){const d=createMonthPreview(key());if(d)openMonthPreview(d);return;}
+  if(ev.target.closest&&ev.target.closest('#openMonthPreview')){const d=currentPreview(key());if(!d||d.stale){toast('المعاينة غير موجودة أو قديمة؛ أنشئها من جديد');return;}openMonthPreview(d);return;}
+  if(ev.target.closest&&ev.target.closest('#openCurrentDraft')){const d=draftForMonth(key());if(!d||d.stale){toast('المسودة قديمة أو غير موجودة');return;}openMonthPreview(d);return;}
+  if(ev.target.closest&&ev.target.closest('#approveCurrentDraft')){approveMonthPreview(key());}
+});
+
+// حذف جدول الشهر المعروض فقط، مع الاحتفاظ بأنماط الموظفين الخاصة وكل بيانات الأشهر الأخرى.
+document.addEventListener('click',async ev=>{
+  const btn=ev.target.closest&&ev.target.closest('#deleteViewedMonth');
+  if(!btn||!admin||!cloudReady)return;
+  const targetKey=key();
+  if(!confirm(`تأكيد حذف جدول ${MN[M-1]} ${Y}؟\nسيُحذف دوام هذا الشهر فقط من جميع الموظفين. ستبقى الأنماط الخاصة والوجبات والرواتب وجداول بقية الأشهر كما هي.`))return;
+  clearTimeout(cloudSaveTimer);
+  S.emps.forEach(e=>{
+    ensureEmployeeMaps(e);
+    ['s','base','planned','rotation','overrides'].forEach(field=>{if(e[field]&&typeof e[field]==='object')delete e[field][targetKey];});
+  });
+  if(!Array.isArray(S.deletedMonths))S.deletedMonths=[];
+  if(!S.deletedMonths.includes(targetKey))S.deletedMonths.push(targetKey);
+  render();
+  await saveCloudState();
+  toast(`تم حذف جدول ${MN[M-1]} ${Y} مع الاحتفاظ بالأنماط الخاصة`);
+});
+
+// عند فتح الصفحة نزامن بيانات الجداول الموجودة فقط؛ إنشاء الجدول الجديد يحتاج معاينة واعتماد المدير.
 const originalContinuousRender=render;
 render=function(){
   const changed=ensureMonthSchedule(Y,M);
   if(changed) persistAutomaticSchedule();
   originalContinuousRender();
 };
+const renderWithMonthPreview=render;
+render=function(){renderWithMonthPreview();maybeAutoCreatePreview();};
 
 
 
@@ -693,6 +1033,8 @@ function normalizeCloudState(value){
     if(!x.planned||typeof x.planned!=='object')x.planned={};
     if(!x.rotation||typeof x.rotation!=='object')x.rotation={};
     if(!x.overrides||typeof x.overrides!=='object')x.overrides={};
+    // توحيد مفاتيح الأشهر القديمة (2027-1 ← 2027-01)
+    ['s','base','planned','rotation','overrides'].forEach(f=>{const o=x[f];Object.keys(o).forEach(k=>{const mm=/^(\d{4})-(\d)$/.exec(k);if(mm){const nk=mm[1]+'-0'+mm[2];if(!(nk in o))o[nk]=o[k];delete o[k]}})});
     return x;
   });
   // Never migrate the legacy browser-side administrator credentials into the cloud payload.
@@ -700,7 +1042,7 @@ function normalizeCloudState(value){
   return result;
 }
 
-function showLockedScreen(message='سجّل الدخول بحساب المدير للوصول إلى بيانات المعمل.'){
+function showLockedScreen(message='سجّل الدخول للوصول إلى جدول الدوام.'){
   admin=false;cloudReady=false;activeProfile=null;
   $('nav').innerHTML='';
   $('lb').textContent='تسجيل الدخول';
@@ -710,11 +1052,11 @@ function showLockedScreen(message='سجّل الدخول بحساب المدير
 }
 
 async function login(){
-  const o=modal('<h3>تسجيل دخول المدير</h3><p class="mu">استخدم البريد الإلكتروني وكلمة المرور اللذين أنشأتهما في Supabase Auth.</p><div class="f"><input id="cloudEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="username"></div><div class="f"><input id="cloudPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"></div><div class="f"><button class="p" id="cloudLoginBtn">دخول</button><button id="cloudCancel">إلغاء</button></div><p class="mu" id="cloudLoginError"></p>');
+  const o=modal('<h3>تسجيل الدخول</h3><p class="mu">اكتب اسم المستخدم وكلمة المرور (المدير يستخدم بريده الإلكتروني).</p><div class="f"><input id="cloudEmail" type="text" dir="ltr" autocapitalize="none" placeholder="اسم المستخدم أو البريد" autocomplete="username"></div><div class="f"><input id="cloudPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"></div><div class="f"><button class="p" id="cloudLoginBtn">دخول</button><button id="cloudCancel">إلغاء</button></div><p class="mu" id="cloudLoginError"></p>');
   const go=o.querySelector('#cloudLoginBtn');
   o.querySelector('#cloudCancel').onclick=()=>o.remove();
   const submit=async()=>{
-    const email=o.querySelector('#cloudEmail').value.trim();
+    const raw=o.querySelector('#cloudEmail').value.trim();const email=raw?(raw.includes('@')?raw:raw.toLowerCase()+'@dawam.example.com'):'';
     const password=o.querySelector('#cloudPassword').value;
     if(!email||!password){o.querySelector('#cloudLoginError').textContent='أدخل البريد الإلكتروني وكلمة المرور.';return;}
     go.disabled=true;go.textContent='جارٍ التحقق…';
@@ -732,11 +1074,12 @@ async function activateCloudSession(session){
   if(!session?.user){showLockedScreen();return;}
   $('sv').textContent='جارٍ تحميل صلاحيات الحساب…';
   const {data:profile,error:profileError}=await sb.from('profiles').select('id,email,role,active').eq('id',session.user.id).maybeSingle();
-  if(profileError||!profile||profile.active!==true||profile.role!=='admin'){
+  if(profileError||!profile||profile.active!==true||!['admin','employee'].includes(profile.role)){
     await sb.auth.signOut();
-    showLockedScreen(profileError?'تعذّر التحقق من صلاحيات الحساب. تأكد من تشغيل ملف SQL.':'هذا الحساب ليس مديراً مفعّلاً. يجب تعيين role = admin من لوحة Supabase.');
+    showLockedScreen(profileError?'تعذّر التحقق من صلاحيات الحساب. تأكد من تشغيل ملف SQL.':'هذا الحساب غير مفعّل أو بلا صلاحية. راجع المدير.');
     return;
   }
+  if(profile.role==='employee'){await activateStaffSession(profile);return;}
   activeProfile=profile;admin=true;
   $('sv').textContent='جارٍ تحميل بيانات المعمل…';
   const {data:rowData,error}=await sb.from('app_state').select('payload,revision,updated_at').eq('id',1).maybeSingle();
@@ -830,7 +1173,7 @@ bind=function(){
 };
 
 $('lb').onclick=async()=>{
-  if(admin){
+  if(activeProfile){
     await sb.auth.signOut();
     admin=false;cloudReady=false;activeProfile=null;cloudRevision=null;cloudStateExists=false;
     tab='sch';showLockedScreen('تم تسجيل الخروج. بيانات التطبيق لا تظهر قبل تسجيل دخول مدير مخوّل.');
@@ -838,7 +1181,7 @@ $('lb').onclick=async()=>{
 };
 
 sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'&&admin){admin=false;cloudReady=false;activeProfile=null;showLockedScreen('انتهت الجلسة أو تم تسجيل الخروج.');}
+  if(event==='SIGNED_OUT'&&activeProfile){admin=false;cloudReady=false;activeProfile=null;showLockedScreen('انتهت الجلسة أو تم تسجيل الخروج.');}
 });
 
 async function initCloudApp(){
@@ -850,6 +1193,133 @@ async function initCloudApp(){
     else showLockedScreen();
   }catch(err){showLockedScreen('تعذّر الاتصال بـ Supabase: '+(err.message||'تحقق من الإنترنت وإعدادات المشروع.'));}
 }
+
+// ===== جلسة الموظف: قراءة فقط عبر دالة خادم تحذف الرواتب =====
+async function loadStaffState(){
+  const {data,error}=await sb.rpc('get_staff_state');
+  if(error)throw error;
+  return data?normalizeCloudState(data):null;
+}
+async function activateStaffSession(profile){
+  $('sv').textContent='جارٍ تحميل الجدول…';
+  try{S=(await loadStaffState())||EMPTY_STATE();}
+  catch(err){await sb.auth.signOut();showLockedScreen('تعذّر تحميل الجدول: '+(err.message||'تحقق من ملف SQL'));return;}
+  activeProfile=profile;admin=false;cloudReady=false;tab='sch';
+  render();$('sv').textContent='عرض فقط';
+}
+async function refreshStaff(){
+  if(!activeProfile||admin||document.querySelector('.ov'))return;
+  try{const st=await loadStaffState();if(st&&JSON.stringify(st)!==JSON.stringify(S)){S=st;render();}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStaff()});
+setInterval(refreshStaff,60000);
+
+// ===== حسابات الموظفين: إنشاء جماعي وإدارة كلمات المرور (للمدير فقط) =====
+let ACCS=[],accLoaded=false,accLoading=false,lastCreds=[],accBusy=false;
+const PW_CHARS='abcdefghjkmnpqrstuvwxyz23456789';
+function genPw(n=8){const a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(x=>PW_CHARS[x%PW_CHARS.length]).join('')}
+async function loadAccounts(){
+  if(!admin||accLoading)return;accLoading=true;
+  const {data,error}=await sb.from('profiles').select('id,username,emp_name,active').eq('role','employee');
+  accLoading=false;if(error){toast('تعذّر تحميل الحسابات: '+error.message);return}
+  ACCS=data||[];accLoaded=true;if(tab==='ac')render();
+}
+async function callUsers(body){
+  const {data,error}=await sb.functions.invoke('manage-users',{body});
+  if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(x){}throw new Error(m)}
+  if(data&&data.error)throw new Error(data.error);return data;
+}
+function vAccounts(){
+  if(admin&&!accLoaded)loadAccounts();
+  const by={};ACCS.forEach(a=>{if(a.emp_name&&!by[a.emp_name])by[a.emp_name]=a});
+  const without=S.emps.filter(e=>!by[e.name]);
+  let h=`<div class="section-intro"><div><span class="eyebrow">الأمان</span><h2>حسابات الدخول</h2><p>أنشئ لكل موظف اسم مستخدم وكلمة مرور بضغطة واحدة، ويدخل بهما فقط للاطلاع على الجداول.</p></div><div class="section-stat"><b>${num(ACCS.length)}</b><span>حساب فعّال</span></div></div>`;
+  h+=`<div class="panel"><div class="panel-heading"><div><h3>إنشاء الحسابات</h3><p>${without.length?`يوجد ${num(without.length)} موظف بلا حساب`:'كل الموظفين لديهم حسابات'}</p></div></div><div class="employee-form"><label class="field"><span>بداية اسم المستخدم</span><input id="accPrefix" value="emp" dir="ltr" autocapitalize="none" maxlength="12"></label><button class="btn-primary" id="accBulk"${without.length&&!accBusy?'':' disabled'}>＋ إنشاء حسابات للجميع (${num(without.length)})</button></div></div>`;
+  if(lastCreds.length)h+=`<div class="panel"><div class="panel-heading"><div><h3>بيانات الدخول الجديدة</h3><p style="color:var(--red)">تظهر هذه المرة فقط ولا يمكن استرجاعها لاحقاً. نزّلها أو انسخها الآن.</p></div><div class="list-tools"><button class="btn-primary" id="accCsv">تنزيل CSV</button><button id="accCopy">نسخ</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>الموظف</th><th>اسم المستخدم</th><th>كلمة المرور</th></tr></thead><tbody>${lastCreds.map(c=>`<tr><td>${esc(c.name)}</td><td dir="ltr">${esc(c.username)}</td><td dir="ltr"><b>${esc(c.password)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+  h+=`<div class="panel"><div class="panel-heading"><div><h3>حالة الحسابات</h3><p>إعادة تعيين كلمة المرور أو إيقاف الحساب</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>الموظف</th><th>اسم المستخدم</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>${S.emps.map(e=>{const a=by[e.name];return `<tr><td>${esc(e.name)}</td><td dir="ltr">${a?esc(a.username||''):'—'}</td><td>${a?(a.active?'<span class="bd ok">فعّال</span>':'<span class="bd bad">موقوف</span>'):'<span class="bd z">بلا حساب</span>'}</td><td>${a?`<button data-acc="reset" data-id="${a.id}">كلمة مرور جديدة</button> <button data-acc="toggle" data-id="${a.id}">${a.active?'إيقاف':'تفعيل'}</button> <button class="d" data-acc="del" data-id="${a.id}">حذف</button>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`;
+  return h;
+}
+document.addEventListener('click',async ev=>{
+  if(!admin)return;const t=ev.target;
+  try{
+    if(t.closest('#accBulk')){
+      const prefix=($('accPrefix').value||'emp').trim().toLowerCase().replace(/[^a-z0-9]/g,'')||'emp';
+      const by=new Set(ACCS.map(a=>a.emp_name));const used=new Set(ACCS.map(a=>(a.username||'').toLowerCase()));
+      let n=0;const items=[];
+      S.emps.filter(e=>!by.has(e.name)).forEach(e=>{let u;do{n++;u=prefix+String(n).padStart(3,'0')}while(used.has(u));used.add(u);items.push({name:e.name,username:u,password:genPw()})});
+      if(!items.length)return;if(!confirm('سيتم إنشاء '+items.length+' حساب. المتابعة؟'))return;
+      accBusy=true;render();
+      const res=await callUsers({action:'create_many',items});
+      accBusy=false;
+      lastCreds=items.filter((it,i)=>res.results&&res.results[i]&&res.results[i].ok);
+      const bad=(res.results||[]).filter(r=>!r.ok);
+      await loadAccounts();toast(bad.length?('تعذّر إنشاء '+bad.length+' حساب: '+bad[0].error):'تم إنشاء الحسابات');render();
+    }else if(t.closest('#accCsv')){
+      const csv='\uFEFFالموظف,اسم المستخدم,كلمة المرور\n'+lastCreds.map(c=>[c.name,c.username,c.password].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='employee-logins.csv';document.body.appendChild(a);a.click();a.remove();
+    }else if(t.closest('#accCopy')){
+      await navigator.clipboard.writeText(lastCreds.map(c=>c.name+' | '+c.username+' | '+c.password).join('\n'));toast('تم النسخ');
+    }else if(t.closest('[data-acc]')){
+      const b=t.closest('[data-acc]'),id=b.dataset.id,a=ACCS.find(x=>x.id===id);if(!a)return;
+      if(b.dataset.acc==='reset'){const pw=genPw();await callUsers({action:'reset',user_id:id,password:pw});lastCreds=[{name:a.emp_name,username:a.username,password:pw}];toast('تم تغيير كلمة المرور');render()}
+      else if(b.dataset.acc==='toggle'){await callUsers({action:'set_active',user_id:id,active:!a.active});await loadAccounts();render()}
+      else if(b.dataset.acc==='del'){if(!confirm('حذف حساب '+a.emp_name+'؟'))return;await callUsers({action:'delete',user_id:id});await loadAccounts();render()}
+    }
+  }catch(err){accBusy=false;toast(err.message||'حدث خطأ');render()}
+});
+
+// ===== نمط خاص لكل موظف =====
+function patCell(e,i){const mp=mealPatternOf(e.m);return `<div class="pattern-actions"><button type="button" class="icon-button" data-patedit="${i}" title="تعديل نمط هذا الموظف فقط">تعديل النمط</button><small>${e.pat?'خاص: '+esc(e.pat):'الافتراضي: '+esc(mp)}</small>`+(e.pat?` <button type="button" class="icon-button" data-patreset="${i}" title="إرجاع النمط الافتراضي للوجبة">افتراضي</button>`:'')+`</div>`}
+function applyEmployeePattern(i,value){
+  const e=S.emps[i];if(!e||!admin)return;
+  const v=String(value||'').replace(/\s/g,'');
+  if(v){const err=customPatternError(v,mealPatternOf(e.m));if(err){toast(err);render();return}e.pat=v}else delete e.pat;
+  regenEmployeeFrom(e,i,key());
+  toast(v?'تم حفظ النمط الخاص وتحديث جدول هذا الشهر':'عاد الموظف إلى نمط الوجبة');
+  queueCloudSave();render();
+}
+document.addEventListener('click',ev=>{
+ const edit=ev.target.closest&&ev.target.closest('[data-patedit]');
+ if(edit){openPatternEditor(+edit.dataset.patedit);return;}
+ const reset=ev.target.closest&&ev.target.closest('[data-patreset]');if(reset){const i=+reset.dataset.patreset,e=S.emps[i];if(!e||!admin)return;if(confirm('إرجاع '+e.name+' إلى نمط الوجبة الافتراضي؟'))applyEmployeePattern(i,'');}
+});
+
+// ===== محرر ترتيب الدوام (يُفتح بالضغط على اسم الموظف) =====
+function openPatternEditor(i){
+  const e=S.emps[i];if(!e||!admin)return;
+  const mp=mealPatternOf(e.m),mealName=(S.meals[e.m]||{}).n||'';
+  const o=modal(`<h3>ترتيب دوام: ${esc(e.name)}</h3>
+   <p class="mu">${esc(mealName)} — النمط الافتراضي للوجبة: <b dir="ltr">${esc(mp)}</b>. عند كتابة نمط خاص، يصبح المدير حراً في ترتيب الصباحي والليلي والاستراحة لهذا الموظف وحده.</p>
+   <div class="f" id="peChips"></div>
+   <div class="f"><button type="button" data-pe="ص"><span class="pe-c ص">ص</span> صباحي</button><button type="button" data-pe="ل"><span class="pe-c ل">ل</span> ليلي</button><button type="button" data-pe="س"><span class="pe-c س">س</span> استراحة</button><button type="button" data-pe="<">⌫</button><button type="button" data-pe="x">مسح</button></div>
+   <div class="f"><label>النمط <input id="peTxt" maxlength="14" style="width:150px"></label><label>أيام العمل المطلوبة <input id="peReq" type="number" min="1" max="31" style="width:70px" placeholder="${S.req}"></label></div>
+   <div class="f" style="border-top:1px solid var(--line,#ddd);padding-top:8px"><label><input type="checkbox" id="peFix" ${isFixedMorning(e)?'checked':''} ${(S.meals[e.m]||{}).fx?'disabled':''}> صباحي فقط (خارج دورة الوجبة، ولا يعتمد على الشهر السابق)</label><label>يوم الراحة <select id="peFixRest">${WD.map((w,j)=>`<option value="${j}"${restDayOf(e)===j?' selected':''}>${w}</option>`).join('')}</select></label></div>
+   <div id="pePrev"></div><p class="mu" id="peMsg" style="color:var(--red)"></p>
+   <p class="mu">يمكنك إدخال أي تسلسل من ص (صباحي) و ل (ليلي) و س (استراحة)، بحد أقصى 14 يوماً. النمط الخاص يستمر لهذا الموظف وحده، وتُضاف الاستراحات الإضافية دون تحويل الليلي إلى صباحي.</p>
+   <div class="f"><button type="button" class="p" id="peSave">حفظ</button><button type="button" id="peDef">إرجاع لنمط الوجبة</button><button type="button" id="peClose">إغلاق</button></div>`);
+  const T=o.querySelector('#peTxt'),R=o.querySelector('#peReq');
+  T.value=customPatternOf(e)||mp;R.value=e.r||'';
+  const refresh=()=>{const v=T.value.replace(/\s/g,'');
+    o.querySelector('#peChips').innerHTML=[...v].map(c=>`<span class="pe-c ${c}">${esc(c)}</span>`).join('')||'<span class="mu">اختر الأيام بالأزرار</span>';
+    const err=v?customPatternError(v,mp):'';o.querySelector('#peMsg').textContent=err;
+    let prev='';if(v&&!err){const st=startFor(e,e.m,v,v!==mp,key(),0);prev=[...Array(15)].map((_,d)=>{const c=v[(st+d)%v.length];return `<span class="pe-c ${c}">${c}</span>`}).join('')}
+    o.querySelector('#pePrev').innerHTML=prev?`<p class="mu">معاينة أول 15 يوماً من ${MN[M-1]} (قبل ضبط أيام العمل):</p><div class="f">${prev}</div>`:''};
+  o.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pe]');if(!b)return;const t=b.dataset.pe;
+    if(t==='<')T.value=T.value.slice(0,-1);else if(t==='x')T.value='';else if(T.value.length<14)T.value+=t;refresh()});
+  T.oninput=refresh;refresh();
+  o.querySelector('#peSave').onclick=()=>{const v=T.value.replace(/\s/g,''),err=v?customPatternError(v,mp):'';if(err){toast(err);return}
+    if(!v||v===mp)delete e.pat;else e.pat=v;
+    if(!(S.meals[e.m]||{}).fx){
+      const want=o.querySelector('#peFix').checked,rs=+o.querySelector('#peFixRest').value;
+      if(want===autoFixedMorning(e))delete e.fixedAM;else e.fixedAM=want;
+      if(want&&Number.isInteger(rs)&&rs!==5)e.fixedRest=rs;else delete e.fixedRest;
+    }
+    const rq=Math.round(+R.value);if(rq>=1&&rq<=31)e.r=rq;else delete e.r;
+    regenEmployeeFrom(e,i,key());queueCloudSave();o.remove();render();toast('تم حفظ ترتيب دوام '+e.name)};
+  o.querySelector('#peDef').onclick=()=>{delete e.pat;regenEmployeeFrom(e,i,key());queueCloudSave();o.remove();render();toast('عاد '+e.name+' إلى نمط الوجبة')};
+  o.querySelector('#peClose').onclick=()=>o.remove();
+}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-empname]');if(t&&admin)openPatternEditor(+t.dataset.empname)});
 
 void initCloudApp();
 
