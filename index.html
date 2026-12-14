@@ -407,6 +407,27 @@ function lastKnownMonth(e,targetKey){
   best.gap=gap;return best;
 }
 
+// تعديل يدوي حقيقي = استثناء «هذا اليوم فقط» يغيّر رمز دورة (ص/ل/س) عمّا هو مخطط. الإجازات لا تغيّر طور الدورة.
+function hasManualEdits(e,k){
+  const o=e.overrides&&e.overrides[k];if(!o)return false;
+  const pl=String((e.planned&&e.planned[k])||(e.base&&e.base[k])||'');
+  return Object.keys(o).some(d=>{const c=String(o[d]||'');return 'صلس'.includes(c)&&c&&pl[+d]!==c});
+}
+// موقع اليوم الأول بعد آخر شهر معروف. إن وُجد تعديل يدوي في ذلك الشهر نقرأ من الجدول الظاهر (بعد التعديل)،
+// وإلا من نقطة الاستمرار المخزنة. أيام الفجوة تُضاف دائماً.
+function nextPhaseFromPrior(e,prior,pat,group){
+  const L=pat.length,r=e.rotation&&e.rotation[prior.key];let next;
+  if(hasManualEdits(e,prior.key)){
+    const vis=typeof e.s[prior.key]==='string'?e.s[prior.key]:prior.base;
+    next=group?inferNextGroupPhase(vis,pat):inferNextRotationIndex(vis,pat);
+  }else if(r&&r.pattern===pat&&Number.isInteger(r.next)){
+    next=r.next;
+  }else{
+    next=group?inferNextGroupPhase(prior.base,pat):inferNextRotationIndex(prior.base,pat);
+  }
+  return modRotation(next+prior.gap,L);
+}
+
 function phaseForNewMonth(e,employeeIndex,targetKey,pattern){
   const anchor=previousScheduledMonth(e,targetKey);
   if(anchor){
@@ -443,6 +464,7 @@ function balanceOneSchedule(row,e,m,previousCode=''){
     let best=-1,bestScore=Infinity;
     for(let d=0;d<D;d++){
       if(row[d]!=='ص')continue;
+      {let l=0,r=0;for(let q=d-1;q>=0&&row[q]==='س';q--)l++;for(let q=d+1;q<D&&row[q]==='س';q++)r++;if(l+r+1>MAX_CONSECUTIVE_RESTS)continue;}
       const score=m.fx?-d:(d>0&&row[d-1]==='س'?5:0)+(d<D-1&&row[d+1]==='س'?5:0)-d/100;
       if(score<bestScore){bestScore=score;best=d;}
     }
@@ -481,6 +503,42 @@ function customPatternError(c,mp){
 }
 function customPatternOf(e){const c=String(e.pat||'').replace(/\s/g,'');return c&&!customPatternError(c,mealPatternOf(e.m))?c:''}
 const empPatternOf=e=>customPatternOf(e)||mealPatternOf(e.m);
+// أنماط خاصة طلب المدير تثبيتها لهؤلاء الموظفين. تُطبّق مرة واحدة،
+// ويمكن للمدير تغييرها أو إرجاعها من محرر نمط الموظف.
+const SPECIAL_ROTATION_EMPLOYEES=['هيثم عياش كريم','عبد الصمد خالد دحام','مصعب محمد حمدان'];
+function applyKnownSpecialPatterns(){
+  let changed=false;
+  const wanted=new Set(SPECIAL_ROTATION_EMPLOYEES.map(normEmpName));
+  S.emps.forEach(e=>{
+    if(wanted.has(normEmpName(e.name)) && e.specialPatternLock!==false && e.pat!=='صلللس'){
+      e.pat='صلللس';e.specialPatternLock=true;changed=true;
+    }
+  });
+  return changed;
+}
+// ===== مزامنة موظفين مع بعض: جدولهما متطابق يوماً بيوم (نفس الصباحي والليلي والاستراحات) =====
+// الأول في كل زوج هو المرجع، والثاني يأخذ صفّه كما هو في كل شهر يُولَّد.
+const LINKED_EMPLOYEE_PAIRS=[['هيثم عياش كريم','عبد الصمد خالد دحام']];
+function copyScheduleRow(from,to,k){
+  ensureEmployeeMaps(from);ensureEmployeeMaps(to);
+  to.base[k]=from.base[k];
+  to.planned[k]=from.planned[k];
+  to.rotation[k]=from.rotation&&from.rotation[k]?JSON.parse(JSON.stringify(from.rotation[k])):to.rotation[k];
+  to.s[k]=composeVisibleSchedule(to,k);
+}
+// fresh: الموظفون الذين وُلِّد جدولهم الآن. التابع يتبع المرجع دائماً؛ وإن وُلِّد المرجع وحده دون إجبار،
+// يتبع هو الصف الموجود للتابع حتى لا يتغيّر جدول موجود بصمت.
+function syncLinkedEmployees(targetKey,fresh,force){
+  LINKED_EMPLOYEE_PAIRS.forEach(([ln,fn])=>{
+    const L=S.emps.find(e=>normEmpName(e.name)===normEmpName(ln)),F=S.emps.find(e=>normEmpName(e.name)===normEmpName(fn));
+    if(!L||!F||L===F)return;
+    if(!(fresh.has(L)||fresh.has(F)))return;
+    if(typeof L.planned?.[targetKey]!=='string'||typeof F.planned?.[targetKey]!=='string')return;
+    if(empPatternOf(L)!==empPatternOf(F))return; // نمطان مختلفان بقرار المدير: لا نفرض التطابق
+    if(fresh.has(F)||force)copyScheduleRow(L,F,targetKey);
+    else copyScheduleRow(F,L,targetKey);
+  });
+}
 const reqOf=(e,m,D)=>Math.min(D,+e.r||+m.r||+S.req||21);
 
 // ===== موظفون بدوام صباحي ثابت وراحة أسبوعية (الجمعة افتراضياً) =====
@@ -506,7 +564,7 @@ function fixedRowForEmp(e,targetKey,D){const[y,mm]=targetKey.split('-').map(Numb
 function generateFixedMorningMonth(e,targetKey){
   ensureEmployeeMaps(e);
   const m=S.meals[e.m]||{},D=daysForKey(targetKey),rest=restDayOf(e),row=fixedRowForEmp(e,targetKey,D),pl=row.slice();
-  balanceOneSchedule(pl,e,{...m,fx:true},'');
+  if(m.fx||+e.r)balanceOneSchedule(pl,e,{...m,fx:true},''); // موظف صباحي ثابت: يعمل كل الأيام عدا الراحة ما لم يُحدَّد له عدد مطلوب
   e.base[targetKey]=row.join('');e.planned[targetKey]=pl.join('');
   e.rotation[targetKey]={fixed:true,pattern:`fixed:${rest}`,start:null,next:null};
   e.s[targetKey]=composeVisibleSchedule(e,targetKey);
@@ -514,13 +572,21 @@ function generateFixedMorningMonth(e,targetKey){
 function prevCodeOf(e,targetKey){const a=previousScheduledMonth(e,targetKey);if(!a)return '';const s=String((e.planned&&e.planned[a.key])||a.base||'').trimEnd(),c=s.slice(-1);return c&&'صلس'.includes(c)?c:''}
 // استمرار موظف مستقل (نمط خاص بطول مختلف عن دورة الوجبة)
 function startIndexFor(e,pat,targetKey,j){
-  const L=pat.length,a=lastKnownMonth(e,targetKey);
+  const L=pat.length;
+  // النمط الخاص يثبت صباحه الوحيد على صباح الوجبة الثالث،
+  // وأول ليلة فيه على الليلي المشترك الذي يليه.
+  if(pat==='صلللس' && !isFixedMorning(e)){
+    const groupPat=mealPatternOf(e.m),groupStart=mealAnchorStart(e.m,targetKey);
+    const morningPos=[...pat].indexOf('ص');
+    const daysToSharedMorning=modRotation(2-groupStart,groupPat.length);
+    return modRotation(morningPos-daysToSharedMorning,L);
+  }
+  const a=lastKnownMonth(e,targetKey);
   if(!a)return modRotation(j,L);
   const r=e.rotation&&e.rotation[a.key];
   // عند انتقال الموظف لأول مرة من نمط إلى نمط خاص، يبدأ النمط الجديد من بدايته.
   if(r&&typeof r.pattern==='string'&&r.pattern!==pat)return modRotation(j,L);
-  const nx=(r&&r.pattern===pat&&Number.isInteger(r.next))?r.next:inferNextRotationIndex(a.base,pat);
-  return modRotation(nx+a.gap,L);
+  return nextPhaseFromPrior(e,a,pat,false);
 }
 // استنتاج نقطة استمرار الوجبة من المناوبة الليلية الثابتة.
 // الاستراحات الإضافية قد تستبدل الصباحي الأول/الثاني، لذلك لا نعتمد عليها لاستنتاج المرحلة.
@@ -538,28 +604,44 @@ function mealAnchorStart(mi,targetKey){
   // نقرأ نقطة الاستمرار من بيانات الشهر السابق مباشرة، وليس من شهر قديم متباعد.
   const m=S.meals[mi]||{},pat=mealPatternOf(mi),L=pat.length;
   const members=S.emps.filter(e=>e.m==mi&&!customPatternOf(e)&&!isFixedMorning(e));
-  const phases=[];
+  const phases=[],editedPhases=[];
   members.forEach(e=>{
     const prior=lastKnownMonth(e,targetKey);
     if(!prior)return; // موظف جديد: يتبع مرساة الوجبة المشتركة.
-    const r=e.rotation&&e.rotation[prior.key];
-    const next=(r&&r.pattern===pat&&Number.isInteger(r.next))
-      ? modRotation(r.next+prior.gap,L) : modRotation(inferNextGroupPhase(prior.base,pat)+prior.gap,L);
-    phases.push(next);
+    const next=nextPhaseFromPrior(e,prior,pat,true);
+    (hasManualEdits(e,prior.key)?editedPhases:phases).push(next);
   });
+  const vote=arr=>{const counts=new Map();arr.forEach(v=>counts.set(v,(counts.get(v)||0)+1));return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0]};
   let start=modRotation((+m.off||mi),L);
-  if(phases.length){
-    const counts=new Map();phases.forEach(v=>counts.set(v,(counts.get(v)||0)+1));
-    start=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];
-  }
+  if(phases.length)start=vote(phases);else if(editedPhases.length)start=vote(editedPhases);
   m.anchor={key:targetKey,start,pattern:pat};
   return start;
 }
 const posKinds=p=>[...p].map((c,i)=>c==='ل'?'fix':(c==='ص'?(p[(i+1)%p.length]==='ل'?'fix':'pre'):'post'));
+// حدود الاستراحات: لا 3 استراحات متتالية أبداً، ولا أكثر من استراحتين في الأسبوع التقويمي.
+const MAX_WEEK_RESTS=2,MAX_CONSECUTIVE_RESTS=2,STRICT_7_DAY_WINDOW=false,EXTRA_REST_DAY_SHARE=(typeof window!=='undefined'&&window.__EXTRA_SHARE)||0.34;
+function weekIndexes(targetKey,D){
+  const[y,mm]=String(targetKey).split('-').map(Number),f=new Date(y,mm-1,1).getDay();
+  return Array.from({length:D},(_,d)=>Math.floor((d+f)/7));
+}
+let weeklyRestNotes=[];
+function noteWeeklyShortfall(e,ctx){
+  if(ctx&&ctx.restShortfall>0)weeklyRestNotes.push(`${e.name}: ${ctx.restShortfall} استراحة إضافية لم تُضف لتجنّب 3 استراحات`);
+}
+function flushWeeklyNotes(){
+  if(!weeklyRestNotes.length)return;
+  const n=weeklyRestNotes.length,first=weeklyRestNotes[0];weeklyRestNotes=[];
+  toast(n>1?`تنبيه: ${n} موظفين دوامهم فوق المطلوب بسبب حد الاستراحتين أسبوعياً (مثال: ${first})`:'تنبيه: '+first);
+}
+function prevRestTail(e,targetKey){
+  try{const a=previousScheduledMonth(e,targetKey);if(!a)return '';
+    const s=String((e.planned&&e.planned[a.key])||a.base||'');return s.slice(-6);}catch(_){return '';}
+}
 function optimizeRow(row,ctx){
   const {D,kind,base,R,rc}=ctx;
   const current=row.filter(c=>c==='ص'||c==='ل').length;
   const need=Math.max(0,current-R);
+  ctx.restShortfall=0;
   if(!need)return row;
   // الافتراضي: يسمح بالاستراحة الإضافية على الصباحي الأول والثاني فقط.
   // النمط الخاص: يسمح بها على أي يوم عمل، مع الحفاظ على كونه صباحياً أو ليلياً عند إعادته.
@@ -573,17 +655,79 @@ function optimizeRow(row,ctx){
     }
   }
   candidates.sort((a,b)=>a.score-b.score);
-  for(const c of candidates.slice(0,need))row[c.d]='س';
+  if(!ctx.key&&!ctx.wk){for(const c of candidates.slice(0,need))row[c.d]='س';return row;}
+  const wk=ctx.wk||weekIndexes(ctx.key,D);
+  const tail=String(ctx.tail||''),T=tail.length;
+  // F = آخر أيام الشهر السابق + أيام هذا الشهر + استراحات دورة الشهر القادم المعروفة مسبقاً
+  const F=[...tail].map(c=>c==='س'?1:0).concat(row.map(c=>c==='س'?1:0),[...String(ctx.ahead||'')].map(c=>c==='س'?1:0));
+  const wkc={};row.forEach((c,d)=>{if(c==='س')wkc[wk[d]]=(wkc[wk[d]]||0)+1});
+  // القواعد الصارمة عند إضافة استراحة:
+  // (1) لا 3 أيام استراحة متتالية أبداً، حتى عبر حدود الأسابيع والأشهر.
+  // (2) لا أكثر من استراحتين في الأسبوع التقويمي (الأحد → السبت).
+  // (3) اختياري: STRICT_7_DAY_WINDOW يمنع أكثر من استراحتين في أي 7 أيام متتالية.
+  const okAdd=d=>{
+    const i=d+T;
+    let l=0,r=0;
+    for(let q=i-1;q>=0&&F[q];q--)l++;
+    for(let q=i+1;q<F.length&&F[q];q++)r++;
+    if(l+r+1>MAX_CONSECUTIVE_RESTS)return false;
+    if((wkc[wk[d]]||0)>=MAX_WEEK_RESTS)return false;
+    if(ctx.extraCnt&&ctx.dayCap&&(ctx.extraCnt[d]||0)>=ctx.dayCap)return false;
+    if(ctx.groupSize&&(rc[d]||0)+1>(ctx.groupSize>=4?ctx.groupSize-2:ctx.groupSize-1))return false; // لا تستريح الوجبة كلها (يبقى موظفان على الأقل يعملان)
+    if(STRICT_7_DAY_WINDOW){
+      for(let s=i-6;s<=i;s++){
+        if(s<0)continue;
+        let n=1;
+        for(let q=s;q<s+7&&q<F.length;q++)if(F[q]&&q!==i)n++;
+        if(n>MAX_WEEK_RESTS)return false;
+      }
+    }
+    return true;
+  };
+  const search=k=>{
+    let best=null,bestScore=Infinity,nodes=0;
+    const chosen=[];
+    const go=(i,score)=>{
+      if(++nodes>400000)return;
+      if(chosen.length===k){if(score<bestScore){bestScore=score;best=chosen.slice();}return;}
+      if(i>=candidates.length||candidates.length-i<k-chosen.length)return;
+      const left=k-chosen.length;
+      if(score+left*candidates[i].score>=bestScore)return;
+      const c=candidates[i];
+      if(okAdd(c.d)){
+        F[c.d+T]=1;wkc[wk[c.d]]=(wkc[wk[c.d]]||0)+1;chosen.push(c.d);
+        go(i+1,score+c.score);
+        chosen.pop();F[c.d+T]=0;wkc[wk[c.d]]--;
+      }
+      go(i+1,score);
+    };
+    go(0,0);
+    return best;
+  };
+  let picked=null,k=need;
+  for(;k>=0;k--){picked=search(k);if(picked)break;}
+  if(!picked)picked=[];
+  ctx.restShortfall=need-picked.length;
+  picked.forEach(d=>{row[d]='س'});
   return row;
 }
 // النمط الافتراضي مشترك على مستوى الوجبة؛ أما النمط الخاص فيستمر مستقلاً حتى لو ساوى طول دورة الوجبة.
 function startFor(e,mi,pat,custom,targetKey,j){
-  return custom?startIndexFor(e,pat,targetKey,j):mealAnchorStart(mi,targetKey);
+  if(custom)return startIndexFor(e,pat,targetKey,j);
+  const prior=lastKnownMonth(e,targetKey);
+  if(prior&&hasManualEdits(e,prior.key))return nextPhaseFromPrior(e,prior,pat,true); // يكمل على تعديلك اليدوي
+  return mealAnchorStart(mi,targetKey);
 }
 function buildCtx(e,m,pat,custom,targetKey,j,rc){
   const D=daysForKey(targetKey),L=pat.length,start=startFor(e,e.m,pat,custom,targetKey,j),kinds=posKinds(pat);
   const idx=Array.from({length:D},(_,d)=>(start+d)%L),base=idx.map(k=>pat[k]);
-  return {D,L,start,pat,custom,base,kind:idx.map(k=>custom?'any':kinds[k]),R:reqOf(e,m,D),prev:prevCodeOf(e,targetKey),rc};
+  let kind=idx.map(k=>custom?'any':kinds[k]);
+  if(custom&&pat==='صلللس'){
+    const gp=mealPatternOf(e.m),gs=mealAnchorStart(e.m,targetKey);
+    // اليومان المشتركان (الصباحي الثالث والليلي الذي يليه) محميان من الاستراحة الإضافية.
+    kind=kind.map((v,d)=>{const phase=modRotation(gs+d,gp.length);return phase===2||phase===3?'fix':v});
+  }
+  return {D,L,start,pat,custom,base,kind,R:reqOf(e,m,D),prev:prevCodeOf(e,targetKey),rc,key:targetKey,wk:weekIndexes(targetKey,D),tail:prevRestTail(e,targetKey),ahead:Array.from({length:6},(_,j)=>pat[(start+D+j)%L]==='س'?'س':'-').join('')};
 }
 function fixedMealRow(m,targetKey,D){const[y,mm]=targetKey.split('-').map(Number),rest=Number.isInteger(+m.rest)?+m.rest:5;return Array.from({length:D},(_,d)=>new Date(y,mm-1,d+1).getDay()===rest?'س':'ص')}
 function storeRow(e,targetKey,base,planned,pattern,start){
@@ -604,15 +748,36 @@ function generateGroupMonth(mi,targetKey){
     return true;
   }
   const rc=Array(D).fill(0),rows=[],mp=mealPatternOf(mi);
+  const extraCnt=Array(D).fill(0),dayCap=Math.max(1,Math.ceil(members.length*EXTRA_REST_DAY_SHARE));
+  // استراحات الموظفين الصباحيين الثابتين في نفس الوجبة (مثل الجمعة) ثابتة، لكنها تُحتسب حتى لا تتكدس الاستراحات الإضافية فوقها.
+  fixedMembers.forEach(({e})=>{const s=e.planned&&e.planned[targetKey];if(typeof s==='string')[...s].forEach((x,d)=>{if(x==='س'&&d<D)rc[d]++})});
   members.forEach(({e},j)=>{
     const cp=customPatternOf(e),pat=cp||mp,ctx=buildCtx(e,m,pat,!!cp,targetKey,j,rc);
+    ctx.extraCnt=extraCnt;ctx.dayCap=dayCap;ctx.groupSize=members.length+fixedMembers.length;
     const planned=optimizeRow(ctx.base.slice(),ctx);rows.push({e,pat,ctx,planned});
-    planned.forEach((x,d)=>{if(x==='س')rc[d]++});
+    planned.forEach((x,d)=>{if(x==='س'){rc[d]++;if(ctx.base[d]!=='س')extraCnt[d]++}});
   });
-  for(let pass=0;pass<3;pass++)rows.forEach(r=>{r.planned.forEach((x,d)=>{if(x==='س')rc[d]--});optimizeRow(r.planned,r.ctx);r.planned.forEach((x,d)=>{if(x==='س')rc[d]++})});
+  // تنسيق الدوام داخل الوجبة: الاستراحات الثابتة (استراحة الدورة بعد الليلي) تبقى كما هي،
+  // أما الاستراحات الإضافية فيُعاد اختيارها لكل موظف بالتناوب مع مراعاة ما يستريح به الآخرون،
+  // حتى لا يستريح أعضاء الوجبة كلهم في الأيام نفسها.
+  for(let pass=0;pass<6;pass++){
+    let moved=false;
+    rows.forEach(r=>{
+      r.planned.forEach((x,d)=>{if(x==='س'){rc[d]--;if(r.ctx.base[d]!=='س')extraCnt[d]--}});
+      const before=r.planned.join('');
+      r.planned=optimizeRow(r.ctx.base.slice(),r.ctx);
+      r.planned.forEach((x,d)=>{if(x==='س'){rc[d]++;if(r.ctx.base[d]!=='س')extraCnt[d]++}});
+      if(r.planned.join('')!==before)moved=true;
+    });
+    if(!moved)break;
+  }
+  rows.forEach(r=>noteWeeklyShortfall(r.e,r.ctx));
   rows.forEach(r=>storeRow(r.e,targetKey,r.ctx.base,r.planned,r.pat,r.ctx.start));
+  syncLinkedEmployees(targetKey,new Set(rows.map(r=>r.e)),false);
+  flushWeeklyNotes();
   return true;
 }
+
 function generateEmployeeMonth(e,employeeIndex,targetKey,force=false){
   ensureEmployeeMaps(e);
   const m=S.meals[e.m]||{},D=daysForKey(targetKey);
@@ -630,8 +795,11 @@ function generateEmployeeMonth(e,employeeIndex,targetKey,force=false){
   const rc=Array(D).fill(0),mates=S.emps.filter(o=>o.m==e.m);
   mates.forEach(o=>{if(o!==e&&o.planned&&typeof o.planned[targetKey]==='string')[...o.planned[targetKey]].forEach((x,d)=>{if(x==='س'&&d<D)rc[d]++})});
   const cp=customPatternOf(e),pat=cp||mealPatternOf(e.m),ctx=buildCtx(e,m,pat,!!cp,targetKey,Math.max(0,mates.indexOf(e)),rc);
-  const planned=optimizeRow(ctx.base.slice(),ctx);
-  storeRow(e,targetKey,ctx.base,planned,pat,ctx.start);return true;
+  const planned=optimizeRow(ctx.base.slice(),ctx);noteWeeklyShortfall(e,ctx);
+  storeRow(e,targetKey,ctx.base,planned,pat,ctx.start);
+  syncLinkedEmployees(targetKey,new Set([e]),force);
+  flushWeeklyNotes();
+  return true;
 }
 // إعادة توليد موظف واحد من الشهر المعروض فصاعداً (الأشهر اللاحقة الموجودة فقط) دون المساس بغيره
 function regenEmployeeFrom(e,i,fromKey){
@@ -669,10 +837,10 @@ function phaseReconciliationNotes(targetKey){
     const gapped=members.filter(e=>lastKnownMonth(e,targetKey).gap>0);
     if(gapped.length)notes.push(`${m.n||'الوجبة '+(mi+1)}: ${gapped.length} موظف بلا جدول للشهر السابق مباشرة؛ استمرت دورتهم من آخر جدول معروف مع احتساب الأيام الفاصلة`);
     if(members.length<2)return;
-    const phases=members.map(e=>{
-      const L0=lastKnownMonth(e,targetKey),r=e.rotation&&e.rotation[L0.key];
-      return (r&&r.pattern===pat&&Number.isInteger(r.next))?modRotation(r.next+L0.gap,pat.length):modRotation(inferNextGroupPhase(L0.base,pat)+L0.gap,pat.length);
-    });
+    const edited=members.filter(e=>hasManualEdits(e,lastKnownMonth(e,targetKey).key));
+    if(edited.length)notes.push(`${m.n||'الوجبة '+(mi+1)}: ${edited.map(e=>e.name).join('، ')} — اعتُمد تعديلهم اليدوي في الاستمرار`);
+    const phases=members.filter(e=>!edited.includes(e)).map(e=>nextPhaseFromPrior(e,lastKnownMonth(e,targetKey),pat,true));
+    if(phases.length<2)return;
     const counts=new Map();phases.forEach(v=>counts.set(v,(counts.get(v)||0)+1));
     if(counts.size>1){
       const [phase,count]=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0];
@@ -828,8 +996,86 @@ vSch=function(){
   html=html.replace('توليد جدول هذا الشهر تلقائياً','توليد واعتماد الجداول الناقصة مباشرة');
   const deleteControl=admin?`<div class="f" style="margin-top:12px"><button type="button" id="deleteViewedMonth" style="border:1px solid var(--red);color:var(--red);background:var(--surface);border-radius:9px;padding:8px 12px;font-weight:700">حذف جدول هذا الشهر</button></div>`:'';
   const continuity=lastScheduleWarning?`<div class="notice-strip inline-notice" style="background:var(--red-soft);border-color:var(--red);"><span class="notice-symbol" style="background:var(--red)">!</span><div><b>تم إيقاف توليد الشهر لحماية تسلسل الدوام</b><p>${esc(lastScheduleWarning)}. أكمل جدول الشهر السابق أو أصلح نقطة الاستمرار ثم أعد المحاولة.</p></div></div>`:'';
-  return html+deleteControl+continuity+(admin?monthPreviewPanel():'')+`<div class="rotation-note"><b>آلية الدورة المستمرة:</b> لا يُنشأ شهر جديد إلا بعد التحقق من اكتمال الشهر السابق مباشرة لكل موظف قديم، واستنتاج نقطة استمرار موحدة من أكثر مؤشرات الوجبة تكراراً عند وجود اختلافات قديمة. تستمر الدورة عبر نهاية الشهر ولا تُعاد من بدايتها. النمط الخاص للموظف مستقل تماماً عن الوجبة.</div>`;
+  const alignControl=admin?`<div class="f" style="margin-top:12px"><button type="button" id="alignGroups" style="border:1px solid var(--primary);color:var(--primary);background:var(--surface);border-radius:9px;padding:8px 12px;font-weight:700">مواءمة الموظفين الخارجين عن نسق مجموعتهم</button></div>`:'';
+  return html+deleteControl+alignControl+continuity+(admin?monthPreviewPanel():'')+`<div class="rotation-note"><b>آلية الدورة المستمرة:</b> لا يُنشأ شهر جديد إلا بعد التحقق من اكتمال الشهر السابق مباشرة لكل موظف قديم، واستنتاج نقطة استمرار موحدة من أكثر مؤشرات الوجبة تكراراً عند وجود اختلافات قديمة. تستمر الدورة عبر نهاية الشهر ولا تُعاد من بدايتها. النمط الخاص للموظف مستقل تماماً عن الوجبة. تعديلاتك اليدوية على رموز الدورة (ص/ل/س) تُحتسب عند الانتقال للشهر التالي: يكمل الموظف من جدوله بعد التعديل.</div>`;
 };
+
+// ================= مواءمة الموظفين الخارجين عن نسق مجموعتهم =================
+function nightPhaseOf(row,pat){
+  const L=pat.length,chars=[...row];let best=0,bs=-Infinity;
+  for(let s=0;s<L;s++){let sc=0;chars.forEach((c,d)=>{if(!'صلس'.includes(c)||!c.trim())return;sc+=((pat[(s+d)%L]==='ل')===(c==='ل'))?1:-1});if(sc>bs){bs=sc;best=s}}
+  return best;
+}
+function groupDeviations(k){
+  const out=[],D=daysForKey(k);
+  S.meals.forEach((m,mi)=>{
+    if(m.fx)return;
+    const pat=mealPatternOf(mi),L=pat.length;
+    const mem=S.emps.map((e,i)=>({e,i})).filter(({e})=>e.m==mi&&!customPatternOf(e)&&!isFixedMorning(e)&&typeof e.s[k]==='string');
+    if(mem.length<2)return;
+    const counts=new Map();
+    mem.forEach(({e})=>{const p=nightPhaseOf(String(e.s[k]).slice(0,D),pat);counts.set(p,(counts.get(p)||0)+1)});
+    const ref=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];
+    mem.forEach(({e,i})=>{
+      const row=[...String(e.s[k]).padEnd(D,' ').slice(0,D)];
+      let nm=0,rests=0;
+      row.forEach((c,d)=>{if(c==='س')rests++;if(c==='ص'||c==='ل'||c==='س'){if((c==='ل')!==(pat[(ref+d)%L]==='ل'))nm++}});
+      const allowed=D-reqOf(e,m,D),reasons=[];
+      if(nm>0)reasons.push(`${nm} يوم خارج نسق المجموعة`);
+      if(rests>allowed)reasons.push(`استراحات ${rests} بدل ${allowed}`);
+      if(reasons.length)out.push({e,i,ref,reasons});
+    });
+  });
+  return out;
+}
+function realignEmployeeToGroup(e,i,k,fromDay,ref){
+  ensureEmployeeMaps(e);
+  const m=S.meals[e.m]||{},pat=mealPatternOf(e.m),L=pat.length,D=daysForKey(k),f=Math.max(0,Math.min(D,fromDay-1));
+  const vis=String(composeVisibleSchedule(e,k)).padEnd(D,' ').slice(0,D).split('');
+  const baseRow=Array.from({length:D},(_,d)=>pat[(ref+d)%L]);
+  const kinds=posKinds(pat),kind=Array.from({length:D},(_,d)=>d<f?'fix':kinds[(ref+d)%L]);
+  const row=vis.map((c,d)=>d<f?c:baseRow[d]);
+  const leavesBefore=vis.slice(0,f).filter(c=>!'صلس '.includes(c)&&lt(c)&&lt(c).k).length;
+  const rc=Array(D).fill(0);
+  S.emps.forEach(o=>{if(o!==e&&o.m==e.m&&typeof o.s[k]==='string')[...o.s[k]].forEach((x,d)=>{if(x==='س'&&d<D)rc[d]++})});
+  optimizeRow(row,{D,kind,base:baseRow,R:Math.max(0,reqOf(e,m,D)-leavesBefore),rc,key:k});
+  const oldBase=String(e.base[k]||'').padEnd(D,' ').slice(0,D).split('');
+  e.base[k]=oldBase.map((c,d)=>d<f?c:baseRow[d]).join('');
+  e.planned[k]=row.join('');
+  // نُبقي الإجازات وأي استثناء قبل يوم البدء، ونحذف استثناءات الدورة بعده
+  const ov=e.overrides[k]||{},keep={};
+  Object.keys(ov).forEach(d=>{if(+d<f||!'صلس'.includes(String(ov[d])))keep[d]=ov[d]});
+  e.overrides[k]=keep;
+  const old=e.rotation[k];
+  e.rotation[k]={pattern:pat,start:(old&&Number.isInteger(old.start)&&f>0)?old.start:modRotation(ref,L),next:modRotation(ref+D,L)};
+  e.s[k]=composeVisibleSchedule(e,k);
+  const del=Array.isArray(S.deletedMonths)?S.deletedMonths:[];
+  Object.keys(e.s).filter(x=>/^\d{4}-\d{2}$/.test(x)&&monthOrdinal(x)>monthOrdinal(k)&&!del.includes(x)).sort((a,b)=>monthOrdinal(a)-monthOrdinal(b)).forEach(x=>generateEmployeeMonth(e,i,x,true));
+}
+function openAlignModal(){
+  const k=key(),list=groupDeviations(k);
+  if(!list.length){toast('لا يوجد موظف خارج نسق مجموعته في هذا الشهر');return;}
+  const now=new Date(),def=(now.getFullYear()===Y&&now.getMonth()+1===M)?now.getDate():1;
+  const rows=list.map((x,n)=>`<label class="f" style="gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" class="alignChk" data-n="${n}" checked><span><b>${esc(x.e.name)}</b> — ${esc((S.meals[x.e.m]||{}).n||'')}<br><small>${esc(x.reasons.join('، '))}</small></span></label>`).join('');
+  const o=modal(`<h3>مواءمة الموظفين مع مجموعاتهم — ${esc(monthName(k))}</h3>
+    <p class="mu">هؤلاء خرجوا عن نسق وجبتهم (ليالي في غير موضعها أو استراحات زائدة). سيُعاد ضبط دورتهم على نسق المجموعة من اليوم المحدد حتى نهاية الشهر، وتُعاد الأشهر اللاحقة الموجودة لهم فقط. تبقى الإجازات، ولا يُمس الأيام السابقة لليوم المحدد.</p>
+    ${rows}
+    <div class="f"><label>ابتداءً من اليوم <input type="number" id="alignFrom" min="1" max="${daysForKey(k)}" value="${def}" style="width:70px"></label></div>
+    <div class="f" style="justify-content:flex-end"><button id="alignCancel">إغلاق</button><button class="p" id="alignGo">تطبيق المواءمة</button></div>`);
+  o.querySelector('#alignCancel').onclick=()=>o.remove();
+  o.querySelector('#alignGo').onclick=()=>{
+    const from=Math.max(1,Math.min(daysForKey(k),parseInt(o.querySelector('#alignFrom').value,10)||1));
+    const chosen=[...o.querySelectorAll('.alignChk')].filter(c=>c.checked).map(c=>list[+c.dataset.n]);
+    if(!chosen.length){toast('اختر موظفاً واحداً على الأقل');return;}
+    chosen.forEach(x=>realignEmployeeToGroup(x.e,x.i,k,from,x.ref));
+    o.remove();save();render();toast(`تمت مواءمة ${chosen.length} موظف من يوم ${from}`);
+  };
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('#alignGroups');
+  if(!b||!admin)return;
+  openAlignModal();
+});
 
 // ================= معاينة الشهر القادم دون اعتماده =================
 function nextMonthKey(fromKey=key()){
@@ -1090,7 +1336,9 @@ async function activateCloudSession(session){
   }else{
     S=EMPTY_STATE();cloudRevision=0;cloudStateExists=false;
   }
+  const specialPatternsChanged=applyKnownSpecialPatterns();
   cloudReady=true;
+  if(specialPatternsChanged)queueCloudSave();
   $('lb').textContent='خروج';
   render();
   if(!cloudStateExists){tab='st';render();$('sv').textContent='قاعدة البيانات جاهزة — استورد نسخة V3 القديمة من الإعدادات.';}
@@ -1308,7 +1556,7 @@ function openPatternEditor(i){
     if(t==='<')T.value=T.value.slice(0,-1);else if(t==='x')T.value='';else if(T.value.length<14)T.value+=t;refresh()});
   T.oninput=refresh;refresh();
   o.querySelector('#peSave').onclick=()=>{const v=T.value.replace(/\s/g,''),err=v?customPatternError(v,mp):'';if(err){toast(err);return}
-    if(!v||v===mp)delete e.pat;else e.pat=v;
+    if(!v||v===mp){delete e.pat;e.specialPatternLock=false;}else {e.pat=v;e.specialPatternLock=false;}
     if(!(S.meals[e.m]||{}).fx){
       const want=o.querySelector('#peFix').checked,rs=+o.querySelector('#peFixRest').value;
       if(want===autoFixedMorning(e))delete e.fixedAM;else e.fixedAM=want;
@@ -1316,7 +1564,7 @@ function openPatternEditor(i){
     }
     const rq=Math.round(+R.value);if(rq>=1&&rq<=31)e.r=rq;else delete e.r;
     regenEmployeeFrom(e,i,key());queueCloudSave();o.remove();render();toast('تم حفظ ترتيب دوام '+e.name)};
-  o.querySelector('#peDef').onclick=()=>{delete e.pat;regenEmployeeFrom(e,i,key());queueCloudSave();o.remove();render();toast('عاد '+e.name+' إلى نمط الوجبة')};
+  o.querySelector('#peDef').onclick=()=>{delete e.pat;e.specialPatternLock=false;regenEmployeeFrom(e,i,key());queueCloudSave();o.remove();render();toast('عاد '+e.name+' إلى نمط الوجبة')};
   o.querySelector('#peClose').onclick=()=>o.remove();
 }
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-empname]');if(t&&admin)openPatternEditor(+t.dataset.empname)});
