@@ -1193,7 +1193,7 @@ function previewTableHtml(draft){
   return h+'</tbody></table></div>';
 }
 function openMonthPreview(draft){
-  const o=modal(`<h3>مسودة جدول ${esc(monthName(draft.targetKey))}</h3><p class="mu">مبنية على نهاية ${esc(monthName(draft.fromKey))}. لم يتم اعتمادها أو استبدال الجدول الرسمي.</p>${draft.warning?`<p style="color:var(--red)">${esc(draft.warning)}</p>`:''}<div id="previewTableMount"></div><div class="f" style="justify-content:flex-end;margin-top:14px"><button type="button" id="previewWord" class="p">تصدير Word</button><button type="button" id="previewPdf">طباعة / حفظ PDF</button><button type="button" id="previewClose">إغلاق</button></div>`);
+  const o=modal(`<h3>مسودة جدول ${esc(monthName(draft.targetKey))}</h3><p class="mu">مبنية على نهاية ${esc(monthName(draft.fromKey))}. لم يتم اعتمادها أو استبدال الجدول الرسمي.</p>${draft.warning?`<p style="color:var(--red)">${esc(draft.warning)}</p>`:''}<div id="previewTableMount"></div><div class="f" style="justify-content:flex-end;margin-top:14px"><button type="button" id="previewWord" class="p">تصدير Word</button><button type="button" id="previewPdf">تصدير PDF</button><button type="button" id="previewClose">إغلاق</button></div>`);
   const sh=o.querySelector('.sh');sh.style.maxWidth='1400px';sh.style.width='96vw';
   o.querySelector('#previewTableMount').innerHTML=previewTableHtml(draft);
   o.querySelector('#previewClose').onclick=()=>o.remove();
@@ -1242,6 +1242,63 @@ document.addEventListener('click',async ev=>{
   render();
   await saveCloudState();
   toast(`تم حذف جدول ${MN[M-1]} ${Y} مع الاحتفاظ بالأنماط الخاصة`);
+});
+
+// ===== تصدير جدول الشهر المعروض (PDF / Word): يظهر مع كل شهر، الحالي والقادم =====
+function scheduleDocHtml(forWord){
+  const D=dim(),k=key(),title='جدول الدوام — '+monthName(k);
+  const fills={'ص':'#fff2d5','ل':'#377dd2','س':'#edf0f4'};
+  const cell=c=>{
+    if(c===' ')return '<td></td>';
+    const tp=lt(c);let st='font-weight:bold;';
+    if(fills[c]){st+='background:'+fills[c]+';';if(c==='ل')st+='color:#ffffff;';}
+    else if(tp)st+=tp.k?'background:#dff3e6;':'background:#fde2e2;';
+    return '<td style="'+st+'">'+esc(c)+'</td>';
+  };
+  let h='<table dir="rtl" border="1" cellspacing="0" cellpadding="2"><thead><tr><th>الموظف</th>';
+  for(let d=1;d<=D;d++){const wd=WD[new Date(Y,M-1,d).getDay()];h+='<th>'+d+'<br><span style="font-size:7px;font-weight:normal">'+esc(wd.slice(0,3))+'</span></th>';}
+  h+='<th>العمل</th></tr></thead><tbody>';
+  const empRow=e=>{const r=row(e);let x='<tr><td class="nm"><b>'+esc(e.name)+'</b></td>';for(let i=0;i<D;i++)x+=cell(r.s[i]||' ');return x+'<td><b>'+r.w+'/'+r.req+'</b></td></tr>';};
+  S.meals.forEach((m,mi)=>{
+    const es=S.emps.filter(e=>e.m==mi);if(!es.length)return;
+    h+='<tr><td colspan="'+(D+2)+'" style="background:#e3ecf7;font-weight:bold;text-align:right">'+esc(m.n)+' ('+es.length+')</td></tr>';
+    es.forEach(e=>{h+=empRow(e)});
+  });
+  S.emps.filter(e=>!S.meals[e.m]).forEach(e=>{h+=empRow(e)});
+  h+='</tbody></table>';
+  const legend=LT().map(x=>esc(x.c)+' = '+esc(x.n)).join('  |  ');
+  const css='body{font-family:Tahoma,Arial,sans-serif;color:#162235;margin:14px}h2,p{text-align:center}h2{margin:4px 0}table{border-collapse:collapse;width:100%;font-size:9px}th,td{border:1px solid #aeb8c4;padding:3px 1px;text-align:center;white-space:nowrap}th{background:#edf2f7}td.nm,th:first-child{text-align:right;min-width:110px}.lg{font-size:10px;margin-top:8px}';
+  const page=forWord
+    ?'@page Section1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:24pt}div.Section1{page:Section1;direction:rtl}'
+    :'@page{size:A4 landscape;margin:8mm}@media print{body{margin:0}}';
+  return '<!doctype html><html lang="ar" dir="rtl"'+(forWord?' xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"':'')+'><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+page+'</style></head><body><div class="Section1" dir="rtl"><h2>'+esc(title)+'</h2><p style="font-size:10px">تاريخ التصدير: '+new Date().toLocaleDateString('en-GB')+'</p>'+h+'<p class="lg">'+legend+'</p></div></body></html>';
+}
+function exportScheduleWord(){
+  const blob=new Blob(['\ufeff',scheduleDocHtml(true)],{type:'application/msword;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='جدول-الدوام-'+key()+'.doc';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);toast('تم تجهيز ملف Word');
+}
+function exportSchedulePdf(){
+  const html=scheduleDocHtml(false);
+  const w=window.open('','_blank');
+  if(w){w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),400);toast('اختر "حفظ كـ PDF" من نافذة الطباعة');return;}
+  // احتياطي إذا حُجبت النوافذ المنبثقة
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();
+  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('تعذّر فتح نافذة الطباعة')}setTimeout(()=>f.remove(),2000)},400);
+  toast('اختر "حفظ كـ PDF" من نافذة الطباعة');
+}
+const _vSchBeforeExport=vSch;
+vSch=()=>{
+  const has=S.emps.some(e=>e.s&&e.s[key()]);
+  const bar=has?'<div class="section-actions schedule-export-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button type="button" class="btn-outline" id="schExportPdf">تصدير PDF</button><button type="button" class="btn-outline" id="schExportWord">تصدير Word</button></div>':'';
+  return bar+_vSchBeforeExport();
+};
+document.addEventListener('click',ev=>{
+  const c=ev.target.closest&&ev.target.closest('#schExportPdf,#schExportWord');
+  if(!c)return;
+  if(c.id==='schExportPdf')exportSchedulePdf();else exportScheduleWord();
 });
 
 // عند فتح الصفحة نزامن بيانات الجداول الموجودة فقط؛ إنشاء الجدول الجديد يحتاج معاينة واعتماد المدير.
