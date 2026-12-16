@@ -633,12 +633,15 @@ function weekIndexes(targetKey,D){
 }
 let weeklyRestNotes=[];
 function noteWeeklyShortfall(e,ctx){
-  if(ctx&&ctx.restShortfall>0)weeklyRestNotes.push(`${e.name}: ${ctx.restShortfall} استراحة إضافية لم تُضف لتجنّب 3 استراحات`);
+  if(!ctx)return;
+  if(ctx.restShortfall>0)weeklyRestNotes.push(`${e.name}: دوامه فوق المطلوب بـ ${ctx.restShortfall} يوم`);
+  else if(ctx.relaxTier>=3)weeklyRestNotes.push(`${e.name}: اضطُر لثلاث استراحات متتالية للوصول إلى المطلوب`);
+  else if(ctx.relaxTier===2)weeklyRestNotes.push(`${e.name}: ثلاث استراحات في أسبوع واحد للوصول إلى المطلوب`);
 }
 function flushWeeklyNotes(){
   if(!weeklyRestNotes.length)return;
   const n=weeklyRestNotes.length,first=weeklyRestNotes[0];weeklyRestNotes=[];
-  toast(n>1?`تنبيه: ${n} موظفين دوامهم فوق المطلوب بسبب حد الاستراحتين أسبوعياً (مثال: ${first})`:'تنبيه: '+first);
+  toast(n>1?`تنبيه: ${n} موظفين خُفّفت لهم قاعدة الاستراحات لبلوغ أيام الدوام المطلوبة (مثال: ${first})`:'تنبيه: '+first);
 }
 function prevRestTail(e,targetKey){
   try{const a=previousScheduledMonth(e,targetKey);if(!a)return '';
@@ -672,16 +675,17 @@ function optimizeRow(row,ctx){
   // (1) لا 3 أيام استراحة متتالية أبداً، حتى عبر حدود الأسابيع والأشهر.
   // (2) لا أكثر من استراحتين في الأسبوع التقويمي (الأحد → السبت).
   // (3) اختياري: STRICT_7_DAY_WINDOW يمنع أكثر من استراحتين في أي 7 أيام متتالية.
+  let tier=0;
   const okAdd=d=>{
     const i=d+T;
     let l=0,r=0;
     for(let q=i-1;q>=0&&F[q];q--)l++;
     for(let q=i+1;q<F.length&&F[q];q++)r++;
-    if(l+r+1>MAX_CONSECUTIVE_RESTS)return false;
-    if((wkc[wk[d]]||0)>=MAX_WEEK_RESTS)return false;
-    if(ctx.extraCnt&&ctx.dayCap&&(ctx.extraCnt[d]||0)>=ctx.dayCap)return false;
-    if(ctx.groupSize&&(rc[d]||0)+1>(ctx.groupSize>=4?ctx.groupSize-2:ctx.groupSize-1))return false; // لا تستريح الوجبة كلها (يبقى موظفان على الأقل يعملان)
-    if(STRICT_7_DAY_WINDOW){
+    if(tier<=2&&l+r+1>MAX_CONSECUTIVE_RESTS)return false;
+    if(tier<=1&&(wkc[wk[d]]||0)>=MAX_WEEK_RESTS)return false;
+    if(tier===0&&ctx.extraCnt&&ctx.dayCap&&(ctx.extraCnt[d]||0)>=ctx.dayCap)return false;
+    if(tier===0&&ctx.groupSize&&(rc[d]||0)+1>(ctx.groupSize>=4?ctx.groupSize-2:ctx.groupSize-1))return false; // لا تستريح الوجبة كلها (يبقى موظفان على الأقل يعملان)
+    if(tier<=1&&STRICT_7_DAY_WINDOW){
       for(let s=i-6;s<=i;s++){
         if(s<0)continue;
         let n=1;
@@ -711,8 +715,13 @@ function optimizeRow(row,ctx){
     go(0,0);
     return best;
   };
+  // الأولوية القصوى: أن يبلغ كل موظف (غير الصباحي الثابت) أيام الدوام المطلوبة (21).
+  // نبدأ بكل القواعد، وإن لم يُمكن بلوغ المطلوب نخفف القواعد بالتدريج:
+  // 0 كل القواعد، 1 بلا سقف اليوم/الوجبة، 2 بلا حد الأسبوع (يبقى منع 3 استراحات متتالية)، 3 بلا أي قيد.
   let picked=null,k=need;
-  for(;k>=0;k--){picked=search(k);if(picked)break;}
+  for(tier=0;tier<=3&&!picked;tier++){picked=search(need);if(picked)break;}
+  if(picked){k=need;ctx.relaxTier=tier;}
+  else{tier=3;for(k=need-1;k>=0;k--){picked=search(k);if(picked)break;}ctx.relaxTier=3;}
   if(!picked)picked=[];
   ctx.restShortfall=need-picked.length;
   picked.forEach(d=>{row[d]='س'});
