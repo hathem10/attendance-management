@@ -537,7 +537,7 @@ function syncLinkedEmployees(targetKey,fresh,force){
     else copyScheduleRow(F,L,targetKey);
   });
 }
-const reqOf=(e,m,D)=>Math.min(D,isFixedMorning(e)?(+e.r||+m.r||+S.req||21):Math.min(21,+e.r||+m.r||+S.req||21));
+const reqOf=(e,m,D)=>Math.min(D,isFixedMorning(e)?(+e.r||+m.r||+S.req||21):21);
 
 // ===== موظفون بدوام صباحي ثابت وراحة أسبوعية (الجمعة افتراضياً) =====
 // هؤلاء خارج دورة الوجبات تماماً: جدولهم يُبنى من التقويم مباشرة (ص كل يوم عدا يوم الراحة)،
@@ -617,7 +617,15 @@ function mealAnchorStart(mi,targetKey){
   m.anchor={key:targetKey,start,pattern:pat};
   return start;
 }
-const posKinds=p=>[...p].map(c=>c==='ص'?'pre':'fix');
+// Eligibility is determined by cycle position, never by the visible shift alone.
+function posKinds(p){
+  if(p==='صلللس')return ['fix','fix','fix','pre','fix'];
+  return [...p].map((c,i)=>c==='ص'&&p[modRotation(i-1,p.length)]!=='ص'?'pre':c==='ص'&&p[modRotation(i-1,p.length)]==='ص'&&p[modRotation(i-2,p.length)]!=='ص'?'pre':'fix');
+}
+function eligibleRest(e,k,d){
+  const r=e.rotation?.[k],p=r?.pattern;
+  return !!p&&Number.isInteger(r.start)&&posKinds(p)[modRotation(r.start+d,p.length)]==='pre';
+}
 const MAX_CONSECUTIVE_RESTS=2;
 function weekIndexes(targetKey,D){
   const[y,mm]=String(targetKey).split('-').map(Number),f=new Date(y,mm-1,1).getDay();
@@ -629,9 +637,13 @@ function prevRestTail(e,k){
 // برمجة ديناميكية لاختيار العدد المطلوب دون تجاور، مع موازنة حمل الأيام وتباعد الاستراحات.
 // الحد يخص الوجبة وزوج التاريخين، ويشمل آخر يوم وأول يوم من الشهر التالي.
 const MAX_SHARED_PAIRS=2;
-function restWindow(e,k,row){
-  const prev=monthKeyFromOrdinal(monthOrdinal(k)-1);
-  return (e.s?.[prev]||'').slice(-2).padStart(2,'-')+row+(e.s?.[nextMonthKey(k)]||'').slice(0,2).padEnd(2,'-');
+function extraRestLine(e,k,row,baseOverride){
+  const base=baseOverride||e.base?.[k]||'';
+  return [...row].map((c,d)=>c==='س'&&['ص','ل'].includes(base[d])?'س':'-').join('');
+}
+function restWindow(e,k,row,baseOverride){
+  const prev=monthKeyFromOrdinal(monthOrdinal(k)-1),next=nextMonthKey(k);
+  return extraRestLine(e,prev,e.s?.[prev]||'').slice(-2).padStart(2,'-')+extraRestLine(e,k,row,baseOverride)+extraRestLine(e,next,e.s?.[next]||'').slice(0,2).padEnd(2,'-');
 }
 function pairCounts(others,k,D){
   const counts=Array(D+1).fill(0);
@@ -661,7 +673,7 @@ function allowLimitedPairs(row,ctx,need){
       if(rest&&run&&(run>=2||counts[d]+weight>limit))continue;
       const next=solve(d+1,left-Number(add),rest?run+1:0);
       if(!next)continue;
-      const cost=next.cost+(rest&&run?1e9:0)+(add?10000*rc[d]+(d+.5-(need-left+.5)*D/need)**2:0);
+      const cost=next.cost+(rest&&run?1e9:0)+(add?10000*(ctx.extraCnt?.[d]??rc[d])+100*rc[d]+(d+.5-(need-left+.5)*D/need)**2:0);
       if(!best||cost<best.cost)best={cost,days:add?[d,...next.days]:next.days};
     }
     memo.set(id,best);return best;
@@ -670,32 +682,31 @@ function allowLimitedPairs(row,ctx,need){
 }
 function optimizeRow(row,ctx){
   const {D,kind,rc,R}=ctx,n=ctx.weight||1;
-  const need=Math.max(0,row.filter(c=>'صل'.includes(c)&&c).length-R);
+  const need=Math.max(0,row.filter(c=>c==='ص'||c==='ل').length-R);
   if(!need)return row;
   const options=[];
   for(let d=0;d<D;d++){
-    if(!['pre','any'].includes(kind[d])||!['ص','ل'].includes(row[d]))continue;
-    if((d?row[d-1]:ctx.tail?.at(-1))==='س'||(d+1<D?row[d+1]:ctx.ahead?.[0])==='س')continue;
+    if(kind[d]!=='pre'||!['ص','ل'].includes(row[d]))continue;
     if(ctx.groupSize>1&&rc[d]+n>=ctx.groupSize)continue;
     options.push(d);
   }
   const memo=new Map();
-  function select(i,left){
+  const load=d=>ctx.extraCnt?.[d]??rc[d];
+  function select(i,left,last){
     if(!left)return {cost:0,days:[]};
     if(options.length-i<left)return null;
-    const id=i*40+left;
-    if(memo.has(id))return memo.get(id);
-    const d=options[i],rest=select(i+(options[i+1]===d+1?2:1),left-1);
-    let best=select(i+1,left);
+    const id=[i,left,last].join(':');if(memo.has(id))return memo.get(id);
+    const d=options[i],rest=select(i+1,left-1,d);let best=select(i+1,left,last);
     if(rest){
-      const ideal=(need-left+0.5)*D/need;
-      const cost=rest.cost+(ctx.pat==='صلللس'&&(ctx.start+d)%5===1?1000000:0)+10000*(ctx.extraCnt?.[d]??rc[d])+100*rc[d]+(d+.5-ideal)**2;
+      const ideal=(need-left+.5)*D/need;
+      const gap=last<0?0:Math.max(0,D/need-(d-last));
+      const cost=rest.cost+1000*(2*n*load(d)+n*n)+20*gap*gap+(d+.5-ideal)**2;
       if(!best||cost<best.cost)best={cost,days:[d,...rest.days]};
     }
     memo.set(id,best);return best;
   }
-  const plan=select(0,need)||allowLimitedPairs(row,ctx,need)||(ctx.rebalance&&allowLimitedPairs(row,{...ctx,otherPairs:null},need));
-  if(!plan)throw Error((ctx.name||'الوجبة')+' — تعذّر توزيع '+need+' استراحات إضافية ضمن حد الموظفين الاثنين ودون إيقاف الوجبة. راجع النمط والتعديلات اليدوية.');
+  const plan=select(0,need,-1);
+  if(!plan)throw Error((ctx.name||'الوجبة')+' — لا توجد أيام مرنة كافية لتحقيق عدد الدوام دون إيقاف الوجبة.');
   plan.days.forEach(d=>row[d]='س');return row;
 }
 // النمط الافتراضي مشترك على مستوى الوجبة؛ أما النمط الخاص فيستمر مستقلاً حتى لو ساوى طول دورة الوجبة.
@@ -708,12 +719,7 @@ function startFor(e,mi,pat,custom,targetKey,j){
 function buildCtx(e,m,pat,custom,targetKey,j,rc){
   const D=daysForKey(targetKey),L=pat.length,start=startFor(e,e.m,pat,custom,targetKey,j),kinds=posKinds(pat);
   const idx=Array.from({length:D},(_,d)=>(start+d)%L),base=idx.map(k=>pat[k]);
-  let kind=idx.map(k=>custom?'any':kinds[k]);
-  if(custom&&pat==='صلللس'){
-    const gp=mealPatternOf(e.m),gs=mealAnchorStart(e.m,targetKey);
-    // احمِ الصباحي المشترك وفضّل إبقاء أول ليلة عند توفر بديل.
-    kind=kind.map((v,d)=>{const phase=modRotation(gs+d,gp.length);return phase===2?'fix':v});
-  }
+  const kind=idx.map(k=>kinds[k]);
   return {name:e.name,D,L,start,pat,custom,base,kind,R:reqOf(e,m,D),prev:prevCodeOf(e,targetKey),rc,key:targetKey,wk:weekIndexes(targetKey,D),tail:prevRestTail(e,targetKey),ahead:Array.from({length:6},(_,j)=>pat[(start+D+j)%L]==='س'?'س':'-').join('')};
 }
 function fixedMealRow(m,targetKey,D){const[y,mm]=targetKey.split('-').map(Number),rest=Number.isInteger(+m.rest)?+m.rest:5;return Array.from({length:D},(_,d)=>new Date(y,mm-1,d+1).getDay()===rest?'س':'ص')}
@@ -744,7 +750,11 @@ function generateGroupMonth(mi,targetKey,repair=false){
         throw Error(e.name+' — لا تتوفر دورة أصلية متوافقة لهذا الشهر');
       ctx.base=[...e.base[targetKey]];
       ctx.start=e.rotation[targetKey].start;
-      if(!cp)ctx.kind=posKinds(ctx.base);
+      ctx.kind=Array.from({length:D},(_,d)=>posKinds(pat)[modRotation(ctx.start+d,pat.length)]);
+    }
+    if(!repair&&pat==='صلللس'&&normEmpName(e.name)===normEmpName(LINKED_EMPLOYEE_PAIRS[0][1])){
+      const leader=members.find(x=>normEmpName(x.e.name)===normEmpName(LINKED_EMPLOYEE_PAIRS[0][0]));
+      if(leader){ctx.start=startFor(leader.e,mi,pat,true,targetKey,0);ctx.base=Array.from({length:D},(_,d)=>pat[(ctx.start+d)%pat.length]);ctx.kind=Array.from({length:D},(_,d)=>posKinds(pat)[(ctx.start+d)%pat.length]);}
     }
     const seed=ctx.base.slice(),ov=e.overrides[targetKey]||{};
     for(let d=0;d<D;d++){
@@ -752,7 +762,7 @@ function generateGroupMonth(mi,targetKey,repair=false){
         seed[d]=ov[d];ctx.kind[d]='fix';
         if(!['ص','ل','س'].includes(ov[d])&&['ص','ل'].includes(e.planned[targetKey]?.[d]??ctx.base[d]))ctx.R=Math.max(0,ctx.R-1);
       }
-      if(seed[d]==='س')rc[d]++;
+      if(seed[d]==='س'){rc[d]++;if(['ص','ل'].includes(ctx.base[d]))extraCnt[d]++;}
     }
     if(e.s[nextKey])ctx.ahead=e.s[nextKey];
     Object.assign(ctx,{extraCnt,groupSize:members.length,rebalance:true});
@@ -814,7 +824,7 @@ function generateEmployeeMonth(e,employeeIndex,targetKey,force=false){
   const rc=Array(D).fill(0),mates=S.emps.filter(o=>o.m==e.m&&!isFixedMorning(o));
   mates.forEach(o=>{if(o!==e&&o.planned&&typeof o.planned[targetKey]==='string')[...o.planned[targetKey]].forEach((x,d)=>{if(x==='س'&&d<D)rc[d]++})});
   const cp=customPatternOf(e),pat=cp||mealPatternOf(e.m),ctx=buildCtx(e,m,pat,!!cp,targetKey,Math.max(0,mates.indexOf(e)),rc);
-  ctx.groupSize=mates.length;
+  ctx.groupSize=mates.length;ctx.extraCnt=Array.from({length:D},(_,d)=>mates.filter(o=>o!==e&&o.s?.[targetKey]?.[d]==='س'&&['ص','ل'].includes(o.base?.[targetKey]?.[d])).length);
   ctx.otherPairs=()=>pairCounts(mates.filter(o=>o!==e&&o.s?.[targetKey]).map(o=>({e:o,planned:[...o.s[targetKey]]})),targetKey,D);
   if(e.s[nextMonthKey(targetKey)])ctx.ahead=e.s[nextMonthKey(targetKey)];
   const seed=ctx.base.slice();
@@ -972,11 +982,7 @@ function redistributePairs(k){
         for(let b=0;b<days;b++){
           if(!unit.every(e=>{
             if(!free(e,t,b)||e.s[t][b]!==e.base[t][b])return false;
-            if(empPatternOf(e)==='صلللس'){
-              const start=e.rotation?.[t]?.start;
-              return Number.isInteger(start)&&(start+b)%5===2&&e.base[t][b]==='ل';
-            }
-            return e.base[t][b]==='ص';
+            return eligibleRest(e,t,b)&&work(e.base[t][b]);
           }))continue;
           const edits=unit.map(e=>({e,old:e.s[t],plan:e.planned[t],row:put(put(e.s[t],a,e.base[t][a]),b,'س')}));
           let cost=(t===k?0:1e6)+unit.length*20+Math.abs(b-a)/days,valid=true;
@@ -984,7 +990,7 @@ function redistributePairs(k){
             const g=groups[e.m],line=restWindow(e,t,row);
             if(line.slice(b,b+5).includes('سسس')){valid=false;break}
             const rows=g.map(o=>restWindow(o,t,edits.find(x=>x.e===o)?.row||o.s[t]||''));
-            const load=rows.filter(r=>r[b+2]==='س').length;
+            const load=g.filter(o=>(edits.find(x=>x.e===o)?.row||o.s[t]||'')[b]==='س').length;
             if(g.length>1&&load>=g.length){valid=false;break}
             cost+=load*10;
             for(const i of [b+1,b+2]){
@@ -1273,19 +1279,27 @@ function previewSignature(fromKey=key()){
   return JSON.stringify({fromKey,next,req:S.req,meals:S.meals,employees});
 }
 // Hard validation of generated schedules, including linked employees and month boundaries.
-const SCHEDULE_RULE_VERSION=11;
+const SCHEDULE_RULE_VERSION=13;
 function generatedScheduleIssue(targetKey,items){
   const D=daysForKey(targetKey),prev=monthKeyFromOrdinal(monthOrdinal(targetKey)-1);
   for(const item of items){
     const e=S.emps[item.index];if(!e||isFixedMorning(e)||!S.meals[e.m])continue;
     if(item.schedule.length!==D)return e.name+' — جدول ناقص';
-    if(restWindow(e,targetKey,item.schedule).includes('سسس'))return e.name+' — ثلاث استراحات متتالية تشمل شهر '+targetKey;
+    const base=item.base||e.base?.[targetKey],r=item.rotation||e.rotation?.[targetKey];
+    if(base?.length===D&&r?.pattern&&Number.isInteger(r.start)){
+      const kinds=posKinds(r.pattern),planned=e.planned?.[targetKey]||item.schedule;
+      for(let d=0;d<D;d++){
+        const expected=r.pattern[modRotation(r.start+d,r.pattern.length)];
+        if(kinds[modRotation(r.start+d,r.pattern.length)]==='fix'&&['ص','ل'].includes(expected)&&planned[d]!==expected&&!Object.hasOwn(e.overrides?.[targetKey]||{},d))return e.name+' — مخالفة يوم دوام ثابت '+(d+1);
+      }
+    }
+    if(restWindow(e,targetKey,item.schedule,item.base).includes('سسس'))return e.name+' — ثلاث استراحات متتالية تشمل شهر '+targetKey;
     if([...item.schedule].filter(c=>c==='ص'||c==='ل').length>21)return `${e.name}: تجاوز 21 يوم دوام`;
   }
   for(let mi=0;mi<S.meals.length;mi++){
     const group=items.filter(x=>x.mealIndex==mi&&!isFixedMorning(S.emps[x.index]));
     if(group.length<2)continue;
-    const windows=group.map(x=>restWindow(S.emps[x.index],targetKey,x.schedule));
+    const windows=group.map(x=>restWindow(S.emps[x.index],targetKey,x.schedule,x.base));
     for(let i=0;i<=D;i++){
       const same=windows.filter(line=>line.slice(i+1,i+3)==='سس').length;
       if(same>MAX_SHARED_PAIRS||same===group.length){
