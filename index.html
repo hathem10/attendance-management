@@ -119,7 +119,7 @@ function render(){const tabs=[['sch','الجدول'],['sum','الملخص']].con
 function bind(){document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
  document.querySelectorAll('td[data-e]').forEach(td=>td.onclick=()=>cellMenu(+td.dataset.e,+td.dataset.d));
  const q=(s,f)=>{const e=document.querySelector(s);if(e)e.onclick=f};
- q('#ga',()=>{if(genAll()){save();toast('تم التوليد')}});
+ q('#ga',runGeneration);
  q('#aa',()=>{const n=$('an').value.trim();if(!n)return;S.emps.push({name:n,m:+$('am').value,sal:+$('as').value||0,s:{}});S.emps.at(-1).s[key()]=gen(+$('am').value,S.emps.length-1);save()});
  document.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{const e=S.emps[+i.dataset.i],k=i.dataset.k;e[k]=k=='name'?i.value:k=='m'?+i.value:(+i.value||0);save()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('حذف الموظف؟')){S.emps.splice(+b.dataset.del,1);save()}});
@@ -286,7 +286,7 @@ bind=function(){
  document.querySelectorAll('#nav [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelector('.app-shell')?.classList.remove('nav-open');render()});
  document.querySelectorAll('td[data-e]').forEach(td=>td.onclick=()=>cellMenu(+td.dataset.e,+td.dataset.d));
  const q=(s,f)=>{const e=document.querySelector(s);if(e)e.onclick=f};
- q('#ga',()=>{if(genAll()){save();toast('تم توليد جدول الشهر')}});
+ q('#ga',runGeneration);
  q('#aa',()=>{const n=$('an').value.trim();if(!n){toast('أدخل اسم الموظف أولًا');$('an').focus();return}const mi=+$('am').value;S.emps.push({name:n,m:mi,sal:+$('as').value||0,s:{}});S.emps.at(-1).s[key()]=gen(mi,S.emps.length-1);save();toast('تمت إضافة الموظف')});
  document.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{const e=S.emps[+i.dataset.i],k=i.dataset.k;e[k]=k==='name'?i.value:k==='m'?+i.value:(+i.value||0);save()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('حذف الموظف؟')){S.emps.splice(+b.dataset.del,1);save();toast('تم حذف الموظف')}});
@@ -384,7 +384,7 @@ function rotationInfoForExisting(e,k){
   }
   const p=patternForEmployee(e);
   if(!e.rotation[k] || e.rotation[k].pattern!==p || !Number.isInteger(e.rotation[k].next)){
-    const next=inferNextRotationIndex(base,p);
+    const next=customPatternOf(e)?inferNextRotationIndex(base,p):inferNextGroupPhase(base,p);
     e.rotation[k]={pattern:p,start:modRotation(next-daysForKey(k),p.length),next};
   }
   return e.rotation[k];
@@ -406,7 +406,7 @@ function lastKnownMonth(e,targetKey){
   new Set([...Object.keys(e.s),...Object.keys(e.base)]).forEach(k=>{
     if(!/^\d{4}-\d{1,2}$/.test(k))return;
     const o=monthOrdinal(k);if(o>=tOrd)return;
-    const b=getExistingBase(e,k);if(b===null||!b.length)return;
+    const b=getExistingBase(e,k);if(b===null||!b.trim().replace(/·/g,''))return;
     if(!best||o>best.ord)best={key:k,ord:o,base:b};
   });
   if(!best)return null;
@@ -420,19 +420,12 @@ function hasManualEdits(e,k){
   const pl=String((e.planned&&e.planned[k])||(e.base&&e.base[k])||'');
   return Object.keys(o).some(d=>{const c=String(o[d]||'');return 'صلس'.includes(c)&&c&&pl[+d]!==c});
 }
-// موقع اليوم الأول بعد آخر شهر معروف. إن وُجد تعديل يدوي في ذلك الشهر نقرأ من الجدول الظاهر (بعد التعديل)،
-// وإلا من نقطة الاستمرار المخزنة. أيام الفجوة تُضاف دائماً.
+// استثناء اليوم الواحد لا يغيّر مؤشر الدورة.
 function nextPhaseFromPrior(e,prior,pat,group){
-  const L=pat.length,r=e.rotation&&e.rotation[prior.key];let next;
-  if(hasManualEdits(e,prior.key)){
-    const vis=typeof e.s[prior.key]==='string'?e.s[prior.key]:prior.base;
-    next=group?inferNextGroupPhase(vis,pat):inferNextRotationIndex(vis,pat);
-  }else if(r&&r.pattern===pat&&Number.isInteger(r.next)){
-    next=r.next;
-  }else{
-    next=group?inferNextGroupPhase(prior.base,pat):inferNextRotationIndex(prior.base,pat);
-  }
-  return modRotation(next+prior.gap,L);
+  const r=e.rotation?.[prior.key];
+  const next=r?.pattern===pat&&Number.isInteger(r.next)?r.next:
+    (group?inferNextGroupPhase:inferNextRotationIndex)(prior.base,pat);
+  return modRotation(next+prior.gap,pat.length);
 }
 
 function phaseForNewMonth(e,employeeIndex,targetKey,pattern){
@@ -490,9 +483,7 @@ function balanceOneSchedule(row,e,m,previousCode=''){
   }
 }
 
-// ===== محرك V7: مرساة مشتركة للوجبة + استراحات إضافية موزعة على الصباحي الأول/الثاني =====
-// دورة الوجبة (افتراضياً 5 أيام): ص ص ص ل س. الصباحي الثالث والليلي في نفس اليوم لكل أعضاء الوجبة،
-// وتتقدم المرساة يومياً عبر الأشهر بلا إعادة ضبط. ما زاد عن المطلوب (21) يتحول إلى استراحة على الصباحي الأول أو الثاني فقط.
+// دورة متصلة وتوزيع الاستراحات الإضافية على أيام العمل المؤهلة.
 const DEFAULT_CYCLE='صصصلس',LEGACY_CYCLES=['صصصلسس','صصللسس'];
 const daysBetweenKeys=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return Math.round((Date.UTC(y2,m2-1,1)-Date.UTC(y1,m1-1,1))/864e5)};
 function mealPatternOf(mi){
@@ -546,7 +537,7 @@ function syncLinkedEmployees(targetKey,fresh,force){
     else copyScheduleRow(F,L,targetKey);
   });
 }
-const reqOf=(e,m,D)=>Math.min(D,+e.r||+m.r||+S.req||21);
+const reqOf=(e,m,D)=>Math.min(D,isFixedMorning(e)?(+e.r||+m.r||+S.req||21):Math.min(21,+e.r||+m.r||+S.req||21));
 
 // ===== موظفون بدوام صباحي ثابت وراحة أسبوعية (الجمعة افتراضياً) =====
 // هؤلاء خارج دورة الوجبات تماماً: جدولهم يُبنى من التقويم مباشرة (ص كل يوم عدا يوم الراحة)،
@@ -571,7 +562,7 @@ function fixedRowForEmp(e,targetKey,D){const[y,mm]=targetKey.split('-').map(Numb
 function generateFixedMorningMonth(e,targetKey){
   ensureEmployeeMaps(e);
   const m=S.meals[e.m]||{},D=daysForKey(targetKey),rest=restDayOf(e),row=fixedRowForEmp(e,targetKey,D),pl=row.slice();
-  if(m.fx||+e.r)balanceOneSchedule(pl,e,{...m,fx:true},''); // موظف صباحي ثابت: يعمل كل الأيام عدا الراحة ما لم يُحدَّد له عدد مطلوب
+  if(+e.r)balanceOneSchedule(pl,e,{...m,fx:true},''); // موظف صباحي ثابت: يعمل كل الأيام عدا الراحة ما لم يُحدَّد له عدد مطلوب
   e.base[targetKey]=row.join('');e.planned[targetKey]=pl.join('');
   e.rotation[targetKey]={fixed:true,pattern:`fixed:${rest}`,start:null,next:null};
   e.s[targetKey]=composeVisibleSchedule(e,targetKey);
@@ -582,6 +573,8 @@ function startIndexFor(e,pat,targetKey,j){
   const L=pat.length;
   // النمط الخاص يثبت صباحه الوحيد على صباح الوجبة الثالث،
   // وأول ليلة فيه على الليلي المشترك الذي يليه.
+  const history=lastKnownMonth(e,targetKey);
+  if(history&&e.rotation?.[history.key]?.pattern===pat)return nextPhaseFromPrior(e,history,pat,false);
   if(pat==='صلللس' && !isFixedMorning(e)){
     const groupPat=mealPatternOf(e.m),groupStart=mealAnchorStart(e.m,targetKey);
     const morningPos=[...pat].indexOf('ص');
@@ -616,122 +609,100 @@ function mealAnchorStart(mi,targetKey){
     const prior=lastKnownMonth(e,targetKey);
     if(!prior)return; // موظف جديد: يتبع مرساة الوجبة المشتركة.
     const next=nextPhaseFromPrior(e,prior,pat,true);
-    (hasManualEdits(e,prior.key)?editedPhases:phases).push(next);
+    (e.rotation?.[prior.key]?.individual?editedPhases:phases).push(next);
   });
   const vote=arr=>{const counts=new Map();arr.forEach(v=>counts.set(v,(counts.get(v)||0)+1));return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0]};
-  let start=modRotation((+m.off||mi),L);
+  let start=modRotation(+(m.off??mi)||0,L);
   if(phases.length)start=vote(phases);else if(editedPhases.length)start=vote(editedPhases);
   m.anchor={key:targetKey,start,pattern:pat};
   return start;
 }
-const posKinds=p=>[...p].map((c,i)=>c==='ل'?'fix':(c==='ص'?(p[(i+1)%p.length]==='ل'?'fix':'pre'):'post'));
-// حدود الاستراحات: لا 3 استراحات متتالية أبداً، ولا أكثر من استراحتين في الأسبوع التقويمي.
-const MAX_WEEK_RESTS=2,MAX_CONSECUTIVE_RESTS=2,STRICT_7_DAY_WINDOW=false,EXTRA_REST_DAY_SHARE=(typeof window!=='undefined'&&window.__EXTRA_SHARE)||0.34;
+const posKinds=p=>[...p].map(c=>c==='ص'?'pre':'fix');
+const MAX_CONSECUTIVE_RESTS=2;
 function weekIndexes(targetKey,D){
   const[y,mm]=String(targetKey).split('-').map(Number),f=new Date(y,mm-1,1).getDay();
   return Array.from({length:D},(_,d)=>Math.floor((d+f)/7));
 }
-let weeklyRestNotes=[];
-function noteWeeklyShortfall(e,ctx){
-  if(!ctx)return;
-  if(ctx.restShortfall>0)weeklyRestNotes.push(`${e.name}: دوامه فوق المطلوب بـ ${ctx.restShortfall} يوم`);
-  else if(ctx.relaxTier>=3)weeklyRestNotes.push(`${e.name}: اضطُر لثلاث استراحات متتالية للوصول إلى المطلوب`);
-  else if(ctx.relaxTier===2)weeklyRestNotes.push(`${e.name}: ثلاث استراحات في أسبوع واحد للوصول إلى المطلوب`);
+function prevRestTail(e,k){
+  return String(e.s?.[monthKeyFromOrdinal(monthOrdinal(k)-1)]||'').slice(-6);
 }
-function flushWeeklyNotes(){
-  if(!weeklyRestNotes.length)return;
-  const n=weeklyRestNotes.length,first=weeklyRestNotes[0];weeklyRestNotes=[];
-  toast(n>1?`تنبيه: ${n} موظفين خُفّفت لهم قاعدة الاستراحات لبلوغ أيام الدوام المطلوبة (مثال: ${first})`:'تنبيه: '+first);
+// برمجة ديناميكية لاختيار العدد المطلوب دون تجاور، مع موازنة حمل الأيام وتباعد الاستراحات.
+// الحد يخص الوجبة وزوج التاريخين، ويشمل آخر يوم وأول يوم من الشهر التالي.
+const MAX_SHARED_PAIRS=2;
+function restWindow(e,k,row){
+  const prev=monthKeyFromOrdinal(monthOrdinal(k)-1);
+  return (e.s?.[prev]||'').slice(-2).padStart(2,'-')+row+(e.s?.[nextMonthKey(k)]||'').slice(0,2).padEnd(2,'-');
 }
-function prevRestTail(e,targetKey){
-  try{const a=previousScheduledMonth(e,targetKey);if(!a)return '';
-    const s=String((e.planned&&e.planned[a.key])||a.base||'');return s.slice(-6);}catch(_){return '';}
+function pairCounts(others,k,D){
+  const counts=Array(D+1).fill(0);
+  for(const {e,planned} of others){
+    const line=restWindow(e,k,planned.join(''));
+    for(let i=0;i<=D;i++)if(line.slice(i+1,i+3)==='سس')counts[i]++;
+  }
+  return counts;
+}
+// عند تعذر الفصل الكامل فقط، اختر أقل عدد ممكن من الاستراحات المتجاورة.
+function allowLimitedPairs(row,ctx,need){
+  const {D,kind,rc,groupSize,tail='',ahead='',weight=1}=ctx;
+  const counts=ctx.otherPairs?.()||Array(D+1).fill(0);
+  const limit=Math.min(MAX_SHARED_PAIRS,groupSize>1?groupSize-1:MAX_SHARED_PAIRS);
+  const memo=new Map();
+  function solve(d,left,run){
+    if(d===D){
+      if(left||run&&ahead.startsWith('س')&&(run>1||ahead.startsWith('سس')||counts[D]+weight>limit))return null;
+      return {cost:run&&ahead.startsWith('س')?1e9:0,days:[]};
+    }
+    const id=(d*40+left)*3+run;
+    if(memo.has(id))return memo.get(id);
+    let best=null;
+    for(const add of [false,true]){
+      if(add&&(!left||!['pre','any'].includes(kind[d])||!['ص','ل'].includes(row[d])||groupSize>1&&rc[d]+weight>=groupSize))continue;
+      const rest=add||row[d]==='س';
+      if(rest&&run&&(run>=2||counts[d]+weight>limit))continue;
+      const next=solve(d+1,left-Number(add),rest?run+1:0);
+      if(!next)continue;
+      const cost=next.cost+(rest&&run?1e9:0)+(add?10000*rc[d]+(d+.5-(need-left+.5)*D/need)**2:0);
+      if(!best||cost<best.cost)best={cost,days:add?[d,...next.days]:next.days};
+    }
+    memo.set(id,best);return best;
+  }
+  return solve(0,need,tail.endsWith('سس')?2:tail.endsWith('س')?1:0);
 }
 function optimizeRow(row,ctx){
-  const {D,kind,base,R,rc}=ctx;
-  const current=row.filter(c=>c==='ص'||c==='ل').length;
-  const need=Math.max(0,current-R);
-  ctx.restShortfall=0;
+  const {D,kind,rc,R}=ctx,n=ctx.weight||1;
+  const need=Math.max(0,row.filter(c=>'صل'.includes(c)&&c).length-R);
   if(!need)return row;
-  // الافتراضي: يسمح بالاستراحة الإضافية على الصباحي الأول والثاني فقط.
-  // النمط الخاص: يسمح بها على أي يوم عمل، مع الحفاظ على كونه صباحياً أو ليلياً عند إعادته.
-  const candidates=[];
+  const options=[];
   for(let d=0;d<D;d++){
-    const allowed=kind[d]==='pre'||kind[d]==='any';
-    if(allowed&&base[d]!=='س'&&(row[d]==='ص'||row[d]==='ل')){
-      const neighbourRest=(d>0&&row[d-1]==='س'?1:0)+(d+1<D&&row[d+1]==='س'?1:0);
-      const score=(rc[d]||0)*100+neighbourRest*35+(d%2)*0.01+d*0.0001;
-      candidates.push({d,score});
-    }
+    if(!['pre','any'].includes(kind[d])||!['ص','ل'].includes(row[d]))continue;
+    if((d?row[d-1]:ctx.tail?.at(-1))==='س'||(d+1<D?row[d+1]:ctx.ahead?.[0])==='س')continue;
+    if(ctx.groupSize>1&&rc[d]+n>=ctx.groupSize)continue;
+    options.push(d);
   }
-  candidates.sort((a,b)=>a.score-b.score);
-  if(!ctx.key&&!ctx.wk){for(const c of candidates.slice(0,need))row[c.d]='س';return row;}
-  const wk=ctx.wk||weekIndexes(ctx.key,D);
-  const tail=String(ctx.tail||''),T=tail.length;
-  // F = آخر أيام الشهر السابق + أيام هذا الشهر + استراحات دورة الشهر القادم المعروفة مسبقاً
-  const F=[...tail].map(c=>c==='س'?1:0).concat(row.map(c=>c==='س'?1:0),[...String(ctx.ahead||'')].map(c=>c==='س'?1:0));
-  const wkc={};row.forEach((c,d)=>{if(c==='س')wkc[wk[d]]=(wkc[wk[d]]||0)+1});
-  // القواعد الصارمة عند إضافة استراحة:
-  // (1) لا 3 أيام استراحة متتالية أبداً، حتى عبر حدود الأسابيع والأشهر.
-  // (2) لا أكثر من استراحتين في الأسبوع التقويمي (الأحد → السبت).
-  // (3) اختياري: STRICT_7_DAY_WINDOW يمنع أكثر من استراحتين في أي 7 أيام متتالية.
-  let tier=0;
-  const okAdd=d=>{
-    const i=d+T;
-    let l=0,r=0;
-    for(let q=i-1;q>=0&&F[q];q--)l++;
-    for(let q=i+1;q<F.length&&F[q];q++)r++;
-    if(tier<=2&&l+r+1>MAX_CONSECUTIVE_RESTS)return false;
-    if(tier<=1&&(wkc[wk[d]]||0)>=MAX_WEEK_RESTS)return false;
-    if(tier===0&&ctx.extraCnt&&ctx.dayCap&&(ctx.extraCnt[d]||0)>=ctx.dayCap)return false;
-    if(tier===0&&ctx.groupSize&&(rc[d]||0)+1>(ctx.groupSize>=4?ctx.groupSize-2:ctx.groupSize-1))return false; // لا تستريح الوجبة كلها (يبقى موظفان على الأقل يعملان)
-    if(tier<=1&&STRICT_7_DAY_WINDOW){
-      for(let s=i-6;s<=i;s++){
-        if(s<0)continue;
-        let n=1;
-        for(let q=s;q<s+7&&q<F.length;q++)if(F[q]&&q!==i)n++;
-        if(n>MAX_WEEK_RESTS)return false;
-      }
+  const memo=new Map();
+  function select(i,left){
+    if(!left)return {cost:0,days:[]};
+    if(options.length-i<left)return null;
+    const id=i*40+left;
+    if(memo.has(id))return memo.get(id);
+    const d=options[i],rest=select(i+(options[i+1]===d+1?2:1),left-1);
+    let best=select(i+1,left);
+    if(rest){
+      const ideal=(need-left+0.5)*D/need;
+      const cost=rest.cost+(ctx.pat==='صلللس'&&(ctx.start+d)%5===1?1000000:0)+10000*(ctx.extraCnt?.[d]??rc[d])+100*rc[d]+(d+.5-ideal)**2;
+      if(!best||cost<best.cost)best={cost,days:[d,...rest.days]};
     }
-    return true;
-  };
-  const search=k=>{
-    let best=null,bestScore=Infinity,nodes=0;
-    const chosen=[];
-    const go=(i,score)=>{
-      if(++nodes>400000)return;
-      if(chosen.length===k){if(score<bestScore){bestScore=score;best=chosen.slice();}return;}
-      if(i>=candidates.length||candidates.length-i<k-chosen.length)return;
-      const left=k-chosen.length;
-      if(score+left*candidates[i].score>=bestScore)return;
-      const c=candidates[i];
-      if(okAdd(c.d)){
-        F[c.d+T]=1;wkc[wk[c.d]]=(wkc[wk[c.d]]||0)+1;chosen.push(c.d);
-        go(i+1,score+c.score);
-        chosen.pop();F[c.d+T]=0;wkc[wk[c.d]]--;
-      }
-      go(i+1,score);
-    };
-    go(0,0);
-    return best;
-  };
-  // الأولوية القصوى: أن يبلغ كل موظف (غير الصباحي الثابت) أيام الدوام المطلوبة (21).
-  // نبدأ بكل القواعد، وإن لم يُمكن بلوغ المطلوب نخفف القواعد بالتدريج:
-  // 0 كل القواعد، 1 بلا سقف اليوم/الوجبة، 2 بلا حد الأسبوع (يبقى منع 3 استراحات متتالية)، 3 بلا أي قيد.
-  let picked=null,k=need;
-  for(tier=0;tier<=3&&!picked;tier++){picked=search(need);if(picked)break;}
-  if(picked){k=need;ctx.relaxTier=tier;}
-  else{tier=3;for(k=need-1;k>=0;k--){picked=search(k);if(picked)break;}ctx.relaxTier=3;}
-  if(!picked)picked=[];
-  ctx.restShortfall=need-picked.length;
-  picked.forEach(d=>{row[d]='س'});
-  return row;
+    memo.set(id,best);return best;
+  }
+  const plan=select(0,need)||allowLimitedPairs(row,ctx,need)||(ctx.rebalance&&allowLimitedPairs(row,{...ctx,otherPairs:null},need));
+  if(!plan)throw Error((ctx.name||'الوجبة')+' — تعذّر توزيع '+need+' استراحات إضافية ضمن حد الموظفين الاثنين ودون إيقاف الوجبة. راجع النمط والتعديلات اليدوية.');
+  plan.days.forEach(d=>row[d]='س');return row;
 }
 // النمط الافتراضي مشترك على مستوى الوجبة؛ أما النمط الخاص فيستمر مستقلاً حتى لو ساوى طول دورة الوجبة.
 function startFor(e,mi,pat,custom,targetKey,j){
   if(custom)return startIndexFor(e,pat,targetKey,j);
   const prior=lastKnownMonth(e,targetKey);
-  if(prior&&hasManualEdits(e,prior.key))return nextPhaseFromPrior(e,prior,pat,true); // يكمل على تعديلك اليدوي
+  if(prior&&e.rotation?.[prior.key]?.individual)return nextPhaseFromPrior(e,prior,pat,true); // يكمل على تعديلك اليدوي
   return mealAnchorStart(mi,targetKey);
 }
 function buildCtx(e,m,pat,custom,targetKey,j,rc){
@@ -740,57 +711,89 @@ function buildCtx(e,m,pat,custom,targetKey,j,rc){
   let kind=idx.map(k=>custom?'any':kinds[k]);
   if(custom&&pat==='صلللس'){
     const gp=mealPatternOf(e.m),gs=mealAnchorStart(e.m,targetKey);
-    // اليومان المشتركان (الصباحي الثالث والليلي الذي يليه) محميان من الاستراحة الإضافية.
-    kind=kind.map((v,d)=>{const phase=modRotation(gs+d,gp.length);return phase===2||phase===3?'fix':v});
+    // احمِ الصباحي المشترك وفضّل إبقاء أول ليلة عند توفر بديل.
+    kind=kind.map((v,d)=>{const phase=modRotation(gs+d,gp.length);return phase===2?'fix':v});
   }
-  return {D,L,start,pat,custom,base,kind,R:reqOf(e,m,D),prev:prevCodeOf(e,targetKey),rc,key:targetKey,wk:weekIndexes(targetKey,D),tail:prevRestTail(e,targetKey),ahead:Array.from({length:6},(_,j)=>pat[(start+D+j)%L]==='س'?'س':'-').join('')};
+  return {name:e.name,D,L,start,pat,custom,base,kind,R:reqOf(e,m,D),prev:prevCodeOf(e,targetKey),rc,key:targetKey,wk:weekIndexes(targetKey,D),tail:prevRestTail(e,targetKey),ahead:Array.from({length:6},(_,j)=>pat[(start+D+j)%L]==='س'?'س':'-').join('')};
 }
 function fixedMealRow(m,targetKey,D){const[y,mm]=targetKey.split('-').map(Number),rest=Number.isInteger(+m.rest)?+m.rest:5;return Array.from({length:D},(_,d)=>new Date(y,mm-1,d+1).getDay()===rest?'س':'ص')}
 function storeRow(e,targetKey,base,planned,pattern,start){
   ensureEmployeeMaps(e);const D=base.length;
   e.base[targetKey]=base.join('');e.planned[targetKey]=planned.join('');
-  e.rotation[targetKey]={pattern,start,next:modRotation(start+D,pattern.length)};
+  e.rotation[targetKey]={pattern,individual:!!e.rotation[lastKnownMonth(e,targetKey)?.key]?.individual,start,next:modRotation(start+D,pattern.length)};
   e.s[targetKey]=composeVisibleSchedule(e,targetKey);
 }
-function generateGroupMonth(mi,targetKey){
+function generateGroupMonth(mi,targetKey,repair=false){
   const m=S.meals[mi]||{},D=daysForKey(targetKey),members=[],fixedMembers=[];
   S.emps.forEach((e,i)=>{if(e.m==mi)(!m.fx&&isFixedMorning(e)?fixedMembers:members).push({e,i})});
-  fixedMembers.forEach(({e})=>generateFixedMorningMonth(e,targetKey));
+  if(!repair)fixedMembers.forEach(({e})=>generateFixedMorningMonth(e,targetKey));
   if(!members.length)return fixedMembers.length>0;
   if(m.fx){
     const rest=Number.isInteger(+m.rest)?+m.rest:5;
-    members.forEach(({e})=>{ensureEmployeeMaps(e);const row=fixedMealRow(m,targetKey,D),pl=row.slice();balanceOneSchedule(pl,e,m,'');
+    members.forEach(({e})=>{ensureEmployeeMaps(e);const row=fixedMealRow(m,targetKey,D),pl=row.slice();if(+e.r)balanceOneSchedule(pl,e,m,'');
       e.base[targetKey]=row.join('');e.planned[targetKey]=pl.join('');e.rotation[targetKey]={fixed:true,pattern:`fixed:${rest}`,start:null,next:null};e.s[targetKey]=composeVisibleSchedule(e,targetKey)});
     return true;
   }
   const rc=Array(D).fill(0),rows=[],mp=mealPatternOf(mi);
-  const extraCnt=Array(D).fill(0),dayCap=Math.max(1,Math.ceil(members.length*EXTRA_REST_DAY_SHARE));
-  // استراحات الموظفين الصباحيين الثابتين في نفس الوجبة (مثل الجمعة) ثابتة، لكنها تُحتسب حتى لا تتكدس الاستراحات الإضافية فوقها.
-  fixedMembers.forEach(({e})=>{const s=e.planned&&e.planned[targetKey];if(typeof s==='string')[...s].forEach((x,d)=>{if(x==='س'&&d<D)rc[d]++})});
+  const extraCnt=Array(D).fill(0),nextKey=nextMonthKey(targetKey);
   members.forEach(({e},j)=>{
+    ensureEmployeeMaps(e);
     const cp=customPatternOf(e),pat=cp||mp,ctx=buildCtx(e,m,pat,!!cp,targetKey,j,rc);
-    ctx.extraCnt=extraCnt;ctx.dayCap=dayCap;ctx.groupSize=members.length+fixedMembers.length;
-    const planned=optimizeRow(ctx.base.slice(),ctx);rows.push({e,pat,ctx,planned});
-    planned.forEach((x,d)=>{if(x==='س'){rc[d]++;if(ctx.base[d]!=='س')extraCnt[d]++}});
+    if(repair){
+      if(e.base[targetKey]?.length!==D||!e.rotation[targetKey]||e.rotation[targetKey].pattern!==pat)
+        throw Error(e.name+' — لا تتوفر دورة أصلية متوافقة لهذا الشهر');
+      ctx.base=[...e.base[targetKey]];
+      ctx.start=e.rotation[targetKey].start;
+      if(!cp)ctx.kind=posKinds(ctx.base);
+    }
+    const seed=ctx.base.slice(),ov=e.overrides[targetKey]||{};
+    for(let d=0;d<D;d++){
+      if(Object.hasOwn(ov,d)){
+        seed[d]=ov[d];ctx.kind[d]='fix';
+        if(!['ص','ل','س'].includes(ov[d])&&['ص','ل'].includes(e.planned[targetKey]?.[d]??ctx.base[d]))ctx.R=Math.max(0,ctx.R-1);
+      }
+      if(seed[d]==='س')rc[d]++;
+    }
+    if(e.s[nextKey])ctx.ahead=e.s[nextKey];
+    Object.assign(ctx,{extraCnt,groupSize:members.length,rebalance:true});
+    rows.push({e,pat,ctx,seed,planned:seed.slice(),peers:[]});
   });
-  // تنسيق الدوام داخل الوجبة: الاستراحات الثابتة (استراحة الدورة بعد الليلي) تبقى كما هي،
-  // أما الاستراحات الإضافية فيُعاد اختيارها لكل موظف بالتناوب مع مراعاة ما يستريح به الآخرون،
-  // حتى لا يستريح أعضاء الوجبة كلهم في الأيام نفسها.
+  // عالج المرتبطين معاً قبل التوزيع كي لا يغيّر نسخ الصف تغطية الوجبة.
+  for(const [leader,follower] of LINKED_EMPLOYEE_PAIRS){
+    const find=name=>rows.find(r=>normEmpName(r.e.name)===normEmpName(name));
+    const a=find(leader),b=find(follower);
+    if(!a||!b||a.pat!==b.pat)continue;
+    if(a.seed.join('')!==b.seed.join('')||a.ctx.base.join('')!==b.ctx.base.join(''))
+      throw Error('راجع اختلاف الدورة أو التعديلات بين الموظفين المرتبطين');
+    a.peers.push(b);b.skip=true;a.ctx.weight=2;
+    a.ctx.R=Math.min(a.ctx.R,b.ctx.R);
+    if(b.ctx.tail.endsWith('س'))a.ctx.tail=b.ctx.tail;
+    if(b.ctx.ahead.startsWith('س'))a.ctx.ahead=b.ctx.ahead;
+    b.ctx.kind.forEach((v,d)=>{if(v==='fix')a.ctx.kind[d]='fix'});
+  }
+  const units=rows.filter(r=>!r.skip).sort((a,b)=>(b.ctx.weight||1)-(a.ctx.weight||1));
   for(let pass=0;pass<6;pass++){
     let moved=false;
-    rows.forEach(r=>{
-      r.planned.forEach((x,d)=>{if(x==='س'){rc[d]--;if(r.ctx.base[d]!=='س')extraCnt[d]--}});
+    for(const r of units){
+      const count=sign=>r.planned.forEach((x,d)=>{
+        if(x==='س'&&r.seed[d]!=='س'){rc[d]+=sign*(r.ctx.weight||1);extraCnt[d]+=sign*(r.ctx.weight||1)}
+      });
+      count(-1);
       const before=r.planned.join('');
-      r.planned=optimizeRow(r.ctx.base.slice(),r.ctx);
-      r.planned.forEach((x,d)=>{if(x==='س'){rc[d]++;if(r.ctx.base[d]!=='س')extraCnt[d]++}});
+      r.ctx.otherPairs=()=>pairCounts(rows.filter(x=>x!==r&&!r.peers.includes(x)),targetKey,D);
+      r.planned=optimizeRow(r.seed.slice(),r.ctx);
+      count(1);
+      r.peers.forEach(p=>p.planned=r.planned.slice());
       if(r.planned.join('')!==before)moved=true;
-    });
+    }
     if(!moved)break;
   }
-  rows.forEach(r=>noteWeeklyShortfall(r.e,r.ctx));
-  rows.forEach(r=>storeRow(r.e,targetKey,r.ctx.base,r.planned,r.pat,r.ctx.start));
-  syncLinkedEmployees(targetKey,new Set(rows.map(r=>r.e)),false);
-  flushWeeklyNotes();
+  for(const {e,ctx,planned,pat} of rows){
+    for(const d of Object.keys(e.overrides[targetKey]||{}))planned[d]=repair?e.planned[targetKey][d]:ctx.base[d];
+    if(repair){
+      e.planned[targetKey]=planned.join('');e.s[targetKey]=composeVisibleSchedule(e,targetKey);
+    }else storeRow(e,targetKey,ctx.base,planned,pat,ctx.start);
+  }
   return true;
 }
 
@@ -808,13 +811,20 @@ function generateEmployeeMonth(e,employeeIndex,targetKey,force=false){
     if(m.fx)balanceOneSchedule(pl,e,m,'');
     e.base[targetKey]=base.join('');e.planned[targetKey]=pl.join('');e.rotation[targetKey]={fixed:true,pattern:`fixed:${rest}`,start:null,next:null};e.s[targetKey]=composeVisibleSchedule(e,targetKey);return true;
   }
-  const rc=Array(D).fill(0),mates=S.emps.filter(o=>o.m==e.m);
+  const rc=Array(D).fill(0),mates=S.emps.filter(o=>o.m==e.m&&!isFixedMorning(o));
   mates.forEach(o=>{if(o!==e&&o.planned&&typeof o.planned[targetKey]==='string')[...o.planned[targetKey]].forEach((x,d)=>{if(x==='س'&&d<D)rc[d]++})});
   const cp=customPatternOf(e),pat=cp||mealPatternOf(e.m),ctx=buildCtx(e,m,pat,!!cp,targetKey,Math.max(0,mates.indexOf(e)),rc);
-  const planned=optimizeRow(ctx.base.slice(),ctx);noteWeeklyShortfall(e,ctx);
+  ctx.groupSize=mates.length;
+  ctx.otherPairs=()=>pairCounts(mates.filter(o=>o!==e&&o.s?.[targetKey]).map(o=>({e:o,planned:[...o.s[targetKey]]})),targetKey,D);
+  if(e.s[nextMonthKey(targetKey)])ctx.ahead=e.s[nextMonthKey(targetKey)];
+  const seed=ctx.base.slice();
+  for(const [day,code] of Object.entries(e.overrides[targetKey]||{})){
+    if(+day>=0&&+day<D){ctx.kind[day]='fix';seed[day]=code}
+  }
+  const planned=optimizeRow(seed,ctx);
   storeRow(e,targetKey,ctx.base,planned,pat,ctx.start);
   syncLinkedEmployees(targetKey,new Set([e]),force);
-  flushWeeklyNotes();
+
   return true;
 }
 // إعادة توليد موظف واحد من الشهر المعروض فصاعداً (الأشهر اللاحقة الموجودة فقط) دون المساس بغيره
@@ -853,7 +863,7 @@ function phaseReconciliationNotes(targetKey){
     const gapped=members.filter(e=>lastKnownMonth(e,targetKey).gap>0);
     if(gapped.length)notes.push(`${m.n||'الوجبة '+(mi+1)}: ${gapped.length} موظف بلا جدول للشهر السابق مباشرة؛ استمرت دورتهم من آخر جدول معروف مع احتساب الأيام الفاصلة`);
     if(members.length<2)return;
-    const edited=members.filter(e=>hasManualEdits(e,lastKnownMonth(e,targetKey).key));
+    const edited=members.filter(e=>e.rotation?.[lastKnownMonth(e,targetKey).key]?.individual);
     if(edited.length)notes.push(`${m.n||'الوجبة '+(mi+1)}: ${edited.map(e=>e.name).join('، ')} — اعتُمد تعديلهم اليدوي في الاستمرار`);
     const phases=members.filter(e=>!edited.includes(e)).map(e=>nextPhaseFromPrior(e,lastKnownMonth(e,targetKey),pat,true));
     if(phases.length<2)return;
@@ -924,20 +934,167 @@ gen=function(mi,ei){
 };
 
 // التوليد اليدوي أصبح آمناً: الافتراضي يُكمل الناقص فقط، وforce يُستخدم بعد إعادة توزيع المجموعة.
+// نقل الاستراحة الإضافية داخل شهرها مع بقاء أساس الدورة ومجموع العمل ثابتين.
+function redistributePairs(k){
+  const D=daysForKey(k),next=nextMonthKey(k),prev=monthKeyFromOrdinal(monthOrdinal(k)-1);
+  const moves=[],now=new Date(),current=now.getFullYear()*12+now.getMonth();
+  const groups=S.meals.map((m,i)=>S.emps.filter(e=>e.m==i&&!isFixedMorning(e)));
+  const linked=new Map();
+  for(const pair of LINKED_EMPLOYEE_PAIRS){
+    const members=pair.map(name=>S.emps.find(e=>normEmpName(e.name)===normEmpName(name)));
+    if(members.every(Boolean)&&empPatternOf(members[0])===empPatternOf(members[1]))
+      members.forEach(e=>linked.set(e,members));
+  }
+  const put=(s,d,c)=>s.slice(0,d)+c+s.slice(d+1);
+  const work=c=>c==='ص'||c==='ل';
+  function conflict(){
+    for(const g of groups){
+      if(g.length<2)continue;
+      const rows=g.map(e=>restWindow(e,k,e.s[k]||''));
+      for(let i=0;i<=D;i++){
+        const both=g.filter((_,j)=>rows[j].slice(i+1,i+3)==='سس');
+        if(both.length>Math.min(MAX_SHARED_PAIRS,g.length-1))
+          return {both,slots:[...(i?[[k,i-1]]:[]),...(i<D?[[k,i]]:[]),...(i===0?[[prev,daysForKey(prev)-1]]:[]),...(i===D?[[next,0]]:[])]};
+      }
+    }
+  }
+  const free=(e,t,d)=>!Object.hasOwn(e.overrides?.[t]||{},d)&&e.s[t]?.[d]===e.planned?.[t]?.[d];
+  function choices({both,slots}){
+    const out=[];
+    for(const [t,a] of slots){
+      if(t!==k&&monthOrdinal(t)<=current)continue;
+      const days=daysForKey(t),seen=new Set();
+      for(const emp of both){
+        if(seen.has(emp))continue;
+        const unit=linked.get(emp)||[emp];
+        unit.forEach(e=>seen.add(e));
+        if(!unit.every(e=>!isFixedMorning(e)&&completeRow(e.s[t],t)&&e.base?.[t]?.length===days&&free(e,t,a)&&e.s[t][a]==='س'&&work(e.base[t][a])))continue;
+        for(let b=0;b<days;b++){
+          if(!unit.every(e=>{
+            if(!free(e,t,b)||e.s[t][b]!==e.base[t][b])return false;
+            if(empPatternOf(e)==='صلللس'){
+              const start=e.rotation?.[t]?.start;
+              return Number.isInteger(start)&&(start+b)%5===2&&e.base[t][b]==='ل';
+            }
+            return e.base[t][b]==='ص';
+          }))continue;
+          const edits=unit.map(e=>({e,old:e.s[t],plan:e.planned[t],row:put(put(e.s[t],a,e.base[t][a]),b,'س')}));
+          let cost=(t===k?0:1e6)+unit.length*20+Math.abs(b-a)/days,valid=true;
+          for(const {e,row} of edits){
+            const g=groups[e.m],line=restWindow(e,t,row);
+            if(line.slice(b,b+5).includes('سسس')){valid=false;break}
+            const rows=g.map(o=>restWindow(o,t,edits.find(x=>x.e===o)?.row||o.s[t]||''));
+            const load=rows.filter(r=>r[b+2]==='س').length;
+            if(g.length>1&&load>=g.length){valid=false;break}
+            cost+=load*10;
+            for(const i of [b+1,b+2]){
+              if(line.slice(i,i+2)!=='سس')continue;
+              const count=rows.filter(r=>r.slice(i,i+2)==='سس').length;
+              if(count>MAX_SHARED_PAIRS||g.length>1&&count===g.length)valid=false;
+              cost+=1000;
+            }
+          }
+          if(valid)out.push({edits,t,a,b,cost});
+        }
+      }
+    }
+    return out.sort((x,y)=>x.cost-y.cost);
+  }
+  let budget=2000;
+  function search(){
+    const issue=conflict();
+    if(!issue)return true;
+    if(--budget<0)return false;
+    for(const move of choices(issue)){
+      const {edits,t,a,b}=move;
+      for(const x of edits){
+        x.e.s[t]=x.row;x.e.planned[t]=put(put(x.plan,a,x.e.base[t][a]),b,'س');
+      }
+      moves.push(move);
+      if(search())return true;
+      moves.pop();
+      for(const x of edits){x.e.s[t]=x.old;x.e.planned[t]=x.plan}
+      if(budget<0)break;
+    }
+    return false;
+  }
+  if(!search()){
+    const issue=conflict();
+    throw Error('لم أجد نقلاً آمناً لاستراحة إضافية في '+S.meals[issue.both[0].m].n+' بين '+issue.slots.map(([t,d])=>t+'-'+(d+1)).join(' و')+' مع حماية الدورة والتعديلات اليدوية. راجع الاستراحات المثبتة.');
+  }
+  for(const t of new Set(moves.map(m=>m.t)))if(t!==k&&S.monthPreviews)delete S.monthPreviews[t];
+  return moves.map(({t,a,b,edits})=>({t,a,b,names:edits.map(x=>x.e.name)}));
+}
+function moveSummary(moves){
+  return moves.map(x=>x.names.join('، ')+' — '+monthName(x.t)+'، نقل الاستراحة من يوم '+(x.a+1)+' إلى '+(x.b+1)).join('\n');
+}
+function stagedApproval(k,items){
+  const original=S;
+  try{
+    S=JSON.parse(JSON.stringify(original));
+    items.forEach((x,i)=>{
+      const e=S.emps[i];ensureEmployeeMaps(e);
+      e.s[k]=e.planned[k]=x.schedule;e.base[k]=x.base;e.rotation[k]=x.rotation;
+      delete e.overrides[k];
+    });
+    const moves=redistributePairs(k);
+    checkRows(k);
+    return {state:S,moves};
+  }finally{S=original}
+}
+
+function checkRows(k){
+  const issue=generatedScheduleIssue(k,S.emps.map((e,index)=>({index,mealIndex:e.m,schedule:e.s[k]||'',rotation:e.rotation[k]})));
+  if(issue)throw Error(issue);
+}
+function completeRow(row,k){
+  return typeof row==='string'&&row.length===daysForKey(k)&&!/[\s·]/.test(row);
+}
+function generationMessage(message,error=true){
+  const box=$('generationMessage');
+  if(box){box.textContent=message;box.style.color=error?'var(--red)':'var(--primary)'}
+  toast(message);
+}
+function runGeneration(){
+  if(!admin||!cloudReady)return generationMessage('سجّل الدخول كمدير أولاً');
+  if(!S.emps.length)return generationMessage('أضف الموظفين قبل توليد الجدول');
+  if(S.emps.every(e=>completeRow(e.s?.[key()],key())))return showRestReview();
+  if(!confirm('توليد جدول '+monthName(key())+' واعتماد الأيام الناقصة فقط مع إبقاء الأيام المسجلة؟'))return;
+  if(genAll()){
+    render();
+    generationMessage('تم توليد جدول '+monthName(key())+' وعرضه. راجع حالة المزامنة أعلى الصفحة.',false);
+  }
+}
 genAll=function(force=false){
-  const alreadyComplete=S.emps.every(e=>typeof e.s[key()]==='string');
-  if(alreadyComplete&&!force){toast('جدول هذا الشهر موجود بالفعل');return true;}
-  if(!force&&!confirm('سيتم إنشاء الجداول الناقصة واعتمادها كجدول رسمي لهذا الشهر. إذا كنت تريد المراجعة والتصدير قبل الاعتماد، استخدم معاينة الشهر القادم. المتابعة؟'))return false;
-  const continuity=scheduleContinuityProblem(key());
-  if(continuity){lastScheduleWarning=continuity;toast('توقف التوليد لحماية تسلسل الدوام: '+continuity);return false;}
+  const original=S;
+  try{
+    S=JSON.parse(JSON.stringify(original));
+    if(!generateDirect(force)){S=original;return false}
+    persistAutomaticSchedule();
+    return true;
+  }catch(err){
+    S=original;generationMessage('تعذّر التوليد — '+err.message+' . لم يتغير الجدول.');return false;
+  }
+};
+function generateDirect(force=false){
+  const k=key(),D=daysForKey(k);
+  const existing=new Set(S.emps.flatMap((e,i)=>completeRow(e.s?.[k],k)?[i]:[]));
+  const continuity=scheduleContinuityProblem(k);
+  if(continuity)throw Error(continuity);
   lastScheduleWarning='';
   let changed=false;
-  if(force){
-    if(Array.isArray(S.deletedMonths))S.deletedMonths=S.deletedMonths.filter(k=>k!==key());
-    S.emps.forEach(e=>{
-      ensureEmployeeMaps(e);
-      delete e.s[key()];delete e.base[key()];delete e.planned[key()];delete e.rotation[key()];
-    });
+  if(Array.isArray(S.deletedMonths))S.deletedMonths=S.deletedMonths.filter(x=>x!==k);
+  for(const e of S.emps){
+    ensureEmployeeMaps(e);
+    if(!force&&completeRow(e.s[k],k))continue;
+    if(!S.meals[e.m]&&!isFixedMorning(e))throw Error(e.name+' — حدّد وجبة الموظف أولاً');
+    const prev=String(e.s[k]||'');
+    if(!force&&prev.length>D&&prev.slice(D).trim())throw Error(e.name+' — جدول أطول من الشهر المحدد');
+    if(!force&&prev.trim()){
+      const ov=e.overrides[k]??={};
+      for(let d=0;d<D;d++)if(prev[d]&&!/[\s·]/.test(prev[d]))ov[d]=prev[d];
+    }
+    for(const field of ['s','base','planned','rotation'])delete e[field][k];
   }
   S.meals.forEach((m,mi)=>{
     const members=S.emps.filter(e=>e.m==mi);
@@ -948,7 +1105,14 @@ genAll=function(force=false){
     else S.emps.forEach((e,i)=>{if(e.m==mi&&typeof e.s[key()]!=='string'){if(generateEmployeeMonth(e,i,key(),false))changed=true;}});
   });
   S.emps.forEach((e,i)=>{if(!S.meals[e.m]&&typeof e.s[key()]!=='string'){if(generateEmployeeMonth(e,i,key(),false))changed=true;}});
-  if(changed)persistAutomaticSchedule();
+  if(!changed)return false;
+  const incomplete=S.emps.find(e=>!completeRow(e.s[k],k));
+  if(incomplete)throw Error(incomplete.name+' — بقيت أيام ناقصة');
+  const moves=redistributePairs(k);
+  checkRows(k);
+  const saved=moves.filter(x=>x.t!==k||x.names.some(name=>S.emps.some((e,i)=>e.name===name&&existing.has(i))));
+  if(saved.length&&!confirm('يتطلب التوليد تعديل الاستراحات التالية في جدول محفوظ. هل تعتمد النقل؟\n'+moveSummary(saved)))return false;
+  if(S.monthPreviews)delete S.monthPreviews[k];
   return true;
 };
 
@@ -957,7 +1121,7 @@ genAll=function(force=false){
 cellMenu=function(ei,d){
   if(!admin) return;
   const e=S.emps[ei]; if(!e) return;
-  ensureMonthSchedule(Y,M,false);
+  ensureMonthSchedule(Y,M,true);
   ensureEmployeeMaps(e);
   const m=S.meals[e.m]||{};
   const options=LT().map(t=>{
@@ -999,7 +1163,7 @@ cellMenu=function(ei,d){
     e.planned[k]=planned.join('');
     if(e.overrides[k]) delete e.overrides[k][index];
     const remaining=base.length-index;
-    e.rotation[k]={pattern,start:Number.isInteger(e.rotation[k]?.start)?e.rotation[k].start:modRotation(newPhase-index,pattern.length),next:modRotation(newPhase+remaining,pattern.length)};
+    e.rotation[k]={pattern,individual:true,start:Number.isInteger(e.rotation[k]?.start)?e.rotation[k].start:modRotation(newPhase-index,pattern.length),next:modRotation(newPhase+remaining,pattern.length)};
     e.s[k]=composeVisibleSchedule(e,k);
     o.remove();save();toast('تم تعديل دورة الموظف من هذا اليوم وما بعده');
   });
@@ -1009,11 +1173,12 @@ cellMenu=function(ei,d){
 const originalContinuousScheduleView=vSch;
 vSch=function(){
   let html=originalContinuousScheduleView();
-  html=html.replace('توليد جدول هذا الشهر تلقائياً','توليد واعتماد الجداول الناقصة مباشرة');
+  const full=S.emps.length>0&&S.emps.every(e=>completeRow(e.s?.[key()],key()));
+  html=html.replace('توليد جدول هذا الشهر تلقائياً',full?'مراجعة توزيع الجدول الموجود':'توليد جدول الشهر وإكمال الناقص');
   const deleteControl=admin?`<div class="f" style="margin-top:12px"><button type="button" id="deleteViewedMonth" style="border:1px solid var(--red);color:var(--red);background:var(--surface);border-radius:9px;padding:8px 12px;font-weight:700">حذف جدول هذا الشهر</button></div>`:'';
   const continuity=lastScheduleWarning?`<div class="notice-strip inline-notice" style="background:var(--red-soft);border-color:var(--red);"><span class="notice-symbol" style="background:var(--red)">!</span><div><b>تم إيقاف توليد الشهر لحماية تسلسل الدوام</b><p>${esc(lastScheduleWarning)}. أكمل جدول الشهر السابق أو أصلح نقطة الاستمرار ثم أعد المحاولة.</p></div></div>`:'';
-  const alignControl=admin?`<div class="f" style="margin-top:12px"><button type="button" id="alignGroups" style="border:1px solid var(--primary);color:var(--primary);background:var(--surface);border-radius:9px;padding:8px 12px;font-weight:700">مواءمة الموظفين الخارجين عن نسق مجموعتهم</button></div>`:'';
-  return html+deleteControl+alignControl+continuity+(admin?monthPreviewPanel():'')+`<div class="rotation-note"><b>آلية الدورة المستمرة:</b> لا يُنشأ شهر جديد إلا بعد التحقق من اكتمال الشهر السابق مباشرة لكل موظف قديم، واستنتاج نقطة استمرار موحدة من أكثر مؤشرات الوجبة تكراراً عند وجود اختلافات قديمة. تستمر الدورة عبر نهاية الشهر ولا تُعاد من بدايتها. النمط الخاص للموظف مستقل تماماً عن الوجبة. تعديلاتك اليدوية على رموز الدورة (ص/ل/س) تُحتسب عند الانتقال للشهر التالي: يكمل الموظف من جدوله بعد التعديل.</div>`;
+  const alignControl=admin?`<div class="f" style="margin-top:12px"><button type="button" id="repairRests">معاينة إعادة توزيع الاستراحات</button><button type="button" id="alignGroups" style="border:1px solid var(--primary);color:var(--primary);background:var(--surface);border-radius:9px;padding:8px 12px;font-weight:700">مواءمة الموظفين الخارجين عن نسق مجموعتهم</button></div>`:'';
+  return html+'<div id="generationMessage" role="status" aria-live="polite" style="line-height:1.8;font-weight:700;margin:10px 0"></div>'+deleteControl+alignControl+continuity+(admin?monthPreviewPanel():'')+`<div class="rotation-note"><b>آلية الدورة المستمرة:</b> تستمر الدورة عبر الأشهر حسب عدد الأيام الفعلي. إذا اشترك أكثر من موظفين في استراحتين متتاليتين، ينقل النظام الاستراحات الإضافية تلقائياً مع إبقاء راحة الدورة. تُعرض التغييرات على الجداول المحفوظة قبل اعتمادها. الاستراحات الإضافية وتعديل يوم واحد لا يغيّران الدورة. تغيير الدورة من يوم محدد يغيّر نقطة الاستمرار.</div>`;
 };
 
 // ================= مواءمة الموظفين الخارجين عن نسق مجموعتهم =================
@@ -1053,8 +1218,8 @@ function realignEmployeeToGroup(e,i,k,fromDay,ref){
   const row=vis.map((c,d)=>d<f?c:baseRow[d]);
   const leavesBefore=vis.slice(0,f).filter(c=>!'صلس '.includes(c)&&lt(c)&&lt(c).k).length;
   const rc=Array(D).fill(0);
-  S.emps.forEach(o=>{if(o!==e&&o.m==e.m&&typeof o.s[k]==='string')[...o.s[k]].forEach((x,d)=>{if(x==='س'&&d<D)rc[d]++})});
-  optimizeRow(row,{D,kind,base:baseRow,R:Math.max(0,reqOf(e,m,D)-leavesBefore),rc,key:k});
+  S.emps.forEach(o=>{if(o!==e&&o.m==e.m&&!isFixedMorning(o)&&typeof o.s[k]==='string')[...o.s[k]].forEach((x,d)=>{if(x==='س'&&d<D)rc[d]++})});
+  optimizeRow(row,{D,kind,base:baseRow,name:e.name,groupSize:S.emps.filter(o=>o.m==e.m&&!isFixedMorning(o)).length,tail:prevRestTail(e,k),ahead:e.s[nextMonthKey(k)]||pat[(ref+D)%L],R:Math.max(0,reqOf(e,m,D)-leavesBefore),rc,key:k});
   const oldBase=String(e.base[k]||'').padEnd(D,' ').slice(0,D).split('');
   e.base[k]=oldBase.map((c,d)=>d<f?c:baseRow[d]).join('');
   e.planned[k]=row.join('');
@@ -1083,7 +1248,12 @@ function openAlignModal(){
     const from=Math.max(1,Math.min(daysForKey(k),parseInt(o.querySelector('#alignFrom').value,10)||1));
     const chosen=[...o.querySelectorAll('.alignChk')].filter(c=>c.checked).map(c=>list[+c.dataset.n]);
     if(!chosen.length){toast('اختر موظفاً واحداً على الأقل');return;}
-    chosen.forEach(x=>realignEmployeeToGroup(x.e,x.i,k,from,x.ref));
+    const original=S;
+    try{
+      S=JSON.parse(JSON.stringify(original));
+      chosen.forEach(x=>realignEmployeeToGroup(S.emps[x.i],x.i,k,from,x.ref));
+      checkRows(k);
+    }catch(err){S=original;toast(err.message);return}
     o.remove();save();render();toast(`تمت مواءمة ${chosen.length} موظف من يوم ${from}`);
   };
 }
@@ -1099,13 +1269,43 @@ function nextMonthKey(fromKey=key()){
 }
 function previewSignature(fromKey=key()){
   const next=nextMonthKey(fromKey);
-  const employees=S.emps.map(e=>({name:e.name,m:e.m,pat:e.pat||'',r:e.r||0,...(e.fixedAM===undefined?{}:{fixedAM:e.fixedAM}),...(e.fixedRest===undefined?{}:{fixedRest:e.fixedRest}),base:e.base?.[fromKey]||'',planned:e.planned?.[fromKey]||e.s?.[fromKey]||'',rotation:e.rotation?.[fromKey]||null}));
+  const employees=S.emps.map(e=>({name:e.name,m:e.m,pat:e.pat||'',r:e.r||0,...(e.fixedAM===undefined?{}:{fixedAM:e.fixedAM}),...(e.fixedRest===undefined?{}:{fixedRest:e.fixedRest}),visible:e.s?.[fromKey]||'',base:e.base?.[fromKey]||'',planned:e.planned?.[fromKey]||e.s?.[fromKey]||'',rotation:e.rotation?.[fromKey]||null}));
   return JSON.stringify({fromKey,next,req:S.req,meals:S.meals,employees});
+}
+// Hard validation of generated schedules, including linked employees and month boundaries.
+const SCHEDULE_RULE_VERSION=11;
+function generatedScheduleIssue(targetKey,items){
+  const D=daysForKey(targetKey),prev=monthKeyFromOrdinal(monthOrdinal(targetKey)-1);
+  for(const item of items){
+    const e=S.emps[item.index];if(!e||isFixedMorning(e)||!S.meals[e.m])continue;
+    if(item.schedule.length!==D)return e.name+' — جدول ناقص';
+    if(restWindow(e,targetKey,item.schedule).includes('سسس'))return e.name+' — ثلاث استراحات متتالية تشمل شهر '+targetKey;
+    if([...item.schedule].filter(c=>c==='ص'||c==='ل').length>21)return `${e.name}: تجاوز 21 يوم دوام`;
+  }
+  for(let mi=0;mi<S.meals.length;mi++){
+    const group=items.filter(x=>x.mealIndex==mi&&!isFixedMorning(S.emps[x.index]));
+    if(group.length<2)continue;
+    const windows=group.map(x=>restWindow(S.emps[x.index],targetKey,x.schedule));
+    for(let i=0;i<=D;i++){
+      const same=windows.filter(line=>line.slice(i+1,i+3)==='سس').length;
+      if(same>MAX_SHARED_PAIRS||same===group.length){
+        const first=i?targetKey+'-'+i:prev+'-'+daysForKey(prev);
+        const second=i===D?nextMonthKey(targetKey)+'-1':targetKey+'-'+(i+1);
+        return S.meals[mi].n+' — '+same+' من الوجبة في استراحة معاً يومي '+first+' و'+second+'، الحد شخصان دون شمول الوجبة كلها';
+      }
+    }
+    for(let d=0;d<D;d++){
+      if(!group.every(x=>x.schedule[d]==='س'))continue;
+      const previous=x=>d?x.schedule[d-1]:(S.emps[x.index].s?.[prev]?.at(-1)??x.rotation?.pattern?.at(modRotation(x.rotation.start-1,x.rotation.pattern.length)));
+      if(!group.every(x=>previous(x)==='ل'))return `${S.meals[mi].n}: استراحة جماعية غير مسبوقة بليلي مشترك في يوم ${d+1}`;
+    }
+  }
+  return '';
 }
 function createMonthPreview(fromKey=key()){
   if(!admin||!cloudReady){toast('يجب تسجيل الدخول كمدير أولاً');return null;}
   const targetKey=nextMonthKey(fromKey),issue=scheduleContinuityProblem(targetKey);
-  if(issue){toast('لا يمكن إنشاء المعاينة: '+issue);return null;}
+  if(issue){generationMessage('لا يمكن إنشاء المعاينة: '+issue);return null;}
   const original=S,oldWarning=lastScheduleWarning;
   const phaseNotes=phaseReconciliationNotes(targetKey);
   let draft;
@@ -1120,6 +1320,7 @@ function createMonthPreview(fromKey=key()){
     });
     S.meals.forEach((m,mi)=>generateGroupMonth(mi,targetKey));
     S.emps.forEach((e,i)=>{if(!S.meals[e.m])generateEmployeeMonth(e,i,targetKey,true)});
+    const moves=redistributePairs(targetKey);
     const D=daysForKey(targetKey);
     const employees=S.emps.map((e,i)=>{
       const schedule=String(e.s[targetKey]||'').padEnd(D,' ').slice(0,D);
@@ -1127,13 +1328,15 @@ function createMonthPreview(fromKey=key()){
       const work=[...schedule].filter(c=>c==='ص'||c==='ل').length;
       return {index:i,name:e.name,mealIndex:e.m,mealName:S.meals[e.m]?.n||'بدون مجموعة',schedule,base:String(e.base[targetKey]||''),rotation:e.rotation[targetKey]||null,work,required};
     });
-    const bad=employees.filter(e=>e.work!==e.required);
-    const warnings=[];
+    const violation=generatedScheduleIssue(targetKey,employees);
+    if(violation)throw new Error(violation);
+    const bad=employees.filter(e=>e.work!==e.required&&!isFixedMorning(S.emps[e.index]));
+    const warnings=moves.length?['توزيع مقترح للاستراحات — '+moveSummary(moves)]:[];
     if(phaseNotes.length)warnings.push('تصحيح تلقائي لاختلافات قديمة: '+phaseNotes.join('؛ ')+'.');
     if(bad.length)warnings.push(`${bad.length} موظف لم يصل إلى العدد المطلوب بسبب حدود نمطه.`);
-    draft={targetKey,fromKey,createdAt:new Date().toISOString(),signature:previewSignatureFromState(original,fromKey),days:D,employees,warning:warnings.join(' ')};
+    draft={moves,ruleVersion:SCHEDULE_RULE_VERSION,targetKey,fromKey,createdAt:new Date().toISOString(),signature:previewSignatureFromState(original,fromKey),days:D,employees,warning:warnings.join(' ')};
   }catch(err){
-    toast('تعذّر إنشاء المعاينة: '+(err.message||'خطأ غير معروف'));return null;
+    generationMessage('تعذّر إنشاء المعاينة: '+(err.message||'خطأ غير معروف'));return null;
   }finally{S=original;lastScheduleWarning=oldWarning;}
   if(!S.monthPreviews||typeof S.monthPreviews!=='object')S.monthPreviews={};
   S.monthPreviews[targetKey]=draft;
@@ -1143,18 +1346,18 @@ function createMonthPreview(fromKey=key()){
 }
 function previewSignatureFromState(state,fromKey){
   const next=nextMonthKey(fromKey);
-  const employees=state.emps.map(e=>({name:e.name,m:e.m,pat:e.pat||'',r:e.r||0,...(e.fixedAM===undefined?{}:{fixedAM:e.fixedAM}),...(e.fixedRest===undefined?{}:{fixedRest:e.fixedRest}),base:e.base?.[fromKey]||'',planned:e.planned?.[fromKey]||e.s?.[fromKey]||'',rotation:e.rotation?.[fromKey]||null}));
+  const employees=state.emps.map(e=>({name:e.name,m:e.m,pat:e.pat||'',r:e.r||0,...(e.fixedAM===undefined?{}:{fixedAM:e.fixedAM}),...(e.fixedRest===undefined?{}:{fixedRest:e.fixedRest}),visible:e.s?.[fromKey]||'',base:e.base?.[fromKey]||'',planned:e.planned?.[fromKey]||e.s?.[fromKey]||'',rotation:e.rotation?.[fromKey]||null}));
   return JSON.stringify({fromKey,next,req:state.req,meals:state.meals,employees});
 }
 function currentPreview(fromKey=key()){
   const target=nextMonthKey(fromKey),draft=S.monthPreviews?.[target];
   if(!draft)return null;
-  return {...draft,stale:draft.signature!==previewSignature(fromKey)};
+  return {...draft,stale:draft.ruleVersion!==SCHEDULE_RULE_VERSION||draft.signature!==previewSignature(fromKey)};
 }
 function draftForMonth(targetKey){
   const draft=S.monthPreviews?.[targetKey];
   if(!draft)return null;
-  return {...draft,stale:draft.signature!==previewSignatureFromState(S,draft.fromKey)};
+  return {...draft,stale:draft.ruleVersion!==SCHEDULE_RULE_VERSION||draft.signature!==previewSignatureFromState(S,draft.fromKey)};
 }
 function monthName(k){const [y,m]=k.split('-').map(Number);return `${MN[m-1]} ${y}`}
 function monthPreviewPanel(){
@@ -1180,16 +1383,15 @@ function approveMonthPreview(targetKey){
   if(S.emps.some(e=>typeof e.s[targetKey]==='string')){toast('يوجد جدول رسمي محفوظ لهذا الشهر؛ لن نستبدله تلقائياً');return false;}
   const issue=scheduleContinuityProblem(targetKey);
   if(issue){toast('لا يمكن الاعتماد: '+issue);return false;}
-  if(!confirm(`اعتماد جدول ${monthName(targetKey)}؟ سيتم نقله من المسودة إلى الجداول الرسمية لجميع الموظفين.`))return false;
-  S.emps.forEach((e,i)=>{
-    const item=draft.employees[i];
-    ensureEmployeeMaps(e);
-    e.base[targetKey]=item.base;
-    e.planned[targetKey]=item.schedule;
-    e.rotation[targetKey]=item.rotation;
-    delete e.overrides[targetKey];
-    e.s[targetKey]=composeVisibleSchedule(e,targetKey);
-  });
+  let result;
+  try{result=stagedApproval(targetKey,draft.employees)}
+  catch(err){generationMessage(err.message);return false}
+  const saved=result.moves.filter(x=>x.t!==targetKey);
+  if(JSON.stringify(saved)!==JSON.stringify((draft.moves||[]).filter(x=>x.t!==targetKey))){
+    generationMessage('تغيّر الجدول المجاور، أعد إنشاء المعاينة');return false;
+  }
+  if(!confirm('اعتماد جدول '+monthName(targetKey)+'؟'+(saved.length?'\nسيشمل الاعتماد التعديلات التالية في جدول محفوظ\n'+moveSummary(saved):'')))return false;
+  S=result.state;
   if(Array.isArray(S.deletedMonths))S.deletedMonths=S.deletedMonths.filter(k=>k!==targetKey);
   S.monthPreviews[targetKey].approvedAt=new Date().toISOString();
   queueCloudSave();render();toast(`تم اعتماد جدول ${monthName(targetKey)}`);return true;
@@ -1202,7 +1404,7 @@ function previewTableHtml(draft){
   S.meals.forEach((meal,mi)=>{
     const group=draft.employees.filter(e=>e.mealIndex===mi);if(!group.length)return;
     h+=`<tr><td colspan="${D+2}" style="background:var(--primary-soft);font-weight:800;color:var(--primary-dark)">${esc(meal.n)} (${group.length})</td></tr>`;
-    group.forEach(e=>{h+=`<tr><td><b>${esc(e.name)}</b></td>`;for(const c of e.schedule){h+=`<td>${c===' '?'<span class="mu">·</span>':`<span class="c ${cls(c)}">${esc(c)}</span>`}</td>`}h+=`<td><b>${e.work}/${e.required}</b></td></tr>`});
+    group.forEach(e=>{h+=`<tr><td><b>${esc(e.name)}</b></td>`;for(const [d,c] of [...e.schedule].entries()){h+=`<td${e.old&&e.old[d]!==c?' style="background:#ffe7a1"':''}>${c===' '?'<span class="mu">·</span>':`<span class="c ${cls(c)}">${esc(c)}</span>`}</td>`}h+=`<td><b>${e.work}/${e.required}</b></td></tr>`});
   });
   const noGroup=draft.employees.filter(e=>!S.meals[e.mealIndex]);
   noGroup.forEach(e=>{h+=`<tr><td><b>${esc(e.name)}</b></td>`;for(const c of e.schedule)h+=`<td>${c===' '?'·':esc(c)}</td>`;h+=`<td>${e.work}/${e.required}</td></tr>`});
@@ -1215,6 +1417,46 @@ function openMonthPreview(draft){
   o.querySelector('#previewClose').onclick=()=>o.remove();
   o.querySelector('#previewWord').onclick=()=>downloadPreviewWord(draft);
   o.querySelector('#previewPdf').onclick=()=>printPreviewPdf(draft);
+}
+function repairMonth(k){
+  const original=S;
+  try{
+    S=JSON.parse(JSON.stringify(original));
+    S.meals.forEach((m,i)=>{if(!m.fx)generateGroupMonth(i,k,true)});
+    const moves=redistributePairs(k);
+    checkRows(k);
+    const employees=S.emps.map((e,index)=>{
+      const schedule=e.s[k],old=original.emps[index].s[k];
+      const changes=[...schedule].filter((c,d)=>c!==old[d]).length;
+      return {index,name:e.name,mealIndex:e.m,old,schedule,planned:e.planned[k],changes,
+        work:[...schedule].filter(c=>c==='ص'||c==='ل').length,required:reqOf(e,S.meals[e.m]||{},daysForKey(k))};
+    });
+    employees.moves=moves;
+    employees.after=S;
+    return employees;
+  }finally{S=original}
+}
+document.addEventListener('click',ev=>{
+  if(ev.target.closest?.('#repairRests')&&admin&&cloudReady)showRestReview();
+});
+function showRestReview(){
+  const k=key(),snapshot=JSON.stringify(S);
+  try{
+    if(!S.emps.every(e=>completeRow(e.s?.[k],k)))throw Error('أكمل الجدول أولاً أو حدّث المعاينة من الشهر السابق');
+    const employees=repairMonth(k),changed=employees.filter(x=>x.changes);
+    const related=employees.moves.filter(x=>x.t!==k);
+    if(!changed.length&&!related.length)return generationMessage('جدول الشهر موجود ومكتمل، والتوزيع المقترح مطابق له. لم يتغير أي يوم.',false);
+    const o=modal('<h3>مراجعة توزيع الاستراحات — '+esc(monthName(k))+'</h3><p>سيتغير جدول '+changed.length+' موظفاً لهذا الشهر. '+esc(moveSummary(related))+' تبقى الدورة والإجازات والتعديلات اليدوية محفوظة. الخلايا الصفراء تبيّن التغييرات.</p>'+previewTableHtml({employees,targetKey:k,days:daysForKey(k)})+'<div class="f"><button class="p" id="applyRest">اعتماد التوزيع</button><button id="cancelRest">إلغاء</button></div>');
+    o.querySelector('.sh').style.cssText='width:96vw;max-width:1400px';
+    o.querySelector('#cancelRest').onclick=()=>o.remove();
+    o.querySelector('#applyRest').onclick=()=>{
+      if(!admin||!cloudReady||key()!==k||snapshot!==JSON.stringify(S))return toast('تغيرت البيانات، أعد المعاينة');
+      if(!confirm('تحديث الاستراحات في الجدول الرسمي لشهر '+monthName(k)+'؟'+(related.length?'\nوتحديث الجدول المجاور\n'+moveSummary(related):'')))return;
+      S=employees.after;
+      if(S.monthPreviews)delete S.monthPreviews[k];
+      o.remove();queueCloudSave();render();toast('تم تحديث توزيع الاستراحات');
+    };
+  }catch(err){generationMessage(err.message)}
 }
 function previewDocumentHtml(draft){
   const table=previewTableHtml(draft);
